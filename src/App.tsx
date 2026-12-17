@@ -11,10 +11,11 @@ import { RouterProvider, useRouter } from './context/RouterContext';
 import { getLandingBySlug } from './data/landings';
 import { CategoryPage } from './pages/CategoryPage';
 import { HomePage } from './pages/HomePage';
+import { InfoPage } from './pages/InfoPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 function AppShell() {
-  const { route } = useRouter();
+  const { route, activeInfoPage } = useRouter();
   const [codModalOpen, setCodModalOpen] = useState(false);
 
   let mainContent = <NotFoundPage />;
@@ -22,6 +23,8 @@ function AppShell() {
     mainContent = <HomePage />;
   } else if (route.kind === 'category') {
     mainContent = <CategoryPage slug={route.slug} />;
+  } else if (activeInfoPage) {
+    mainContent = <InfoPage page={activeInfoPage} />;
   } else if (route.kind === 'landing') {
     const landingConfig = getLandingBySlug(route.slug);
     mainContent = landingConfig ? (

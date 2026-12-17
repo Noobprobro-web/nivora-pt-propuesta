@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { getDepartmentBySlug } from '../data/catalog';
+import { INFO_PAGES_MAP, type InfoPageData } from '../data/infoPages';
 import { getLandingBySlug } from '../data/landings';
 import { useLenis } from './LenisContext';
 
@@ -7,11 +8,13 @@ export type RouteMatch =
   | { kind: 'home' }
   | { kind: 'landing'; slug: string }
   | { kind: 'category'; slug: string }
+  | { kind: 'info'; slug: string; path: string }
   | { kind: 'not-found'; attemptedPath: string };
 
 interface RouterContextValue {
   currentPath: string;
   route: RouteMatch;
+  activeInfoPage: InfoPageData | null;
   isLanding: boolean;
   isNotFound: boolean;
   navigate: (to: string, hashId?: string) => void;
@@ -72,6 +75,11 @@ function resolveRoute(path: string): RouteMatch {
     return { kind: 'not-found', attemptedPath: path };
   }
 
+  const infoPage = INFO_PAGES_MAP[path];
+  if (infoPage) {
+    return { kind: 'info', slug: infoPage.slug, path: infoPage.path };
+  }
+
   const singleSegment = path.slice(1);
   if (singleSegment && !singleSegment.includes('/') && getLandingBySlug(singleSegment)) {
     return { kind: 'landing', slug: singleSegment };
@@ -96,6 +104,10 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, []);
 
   const route = useMemo(() => resolveRoute(currentPath), [currentPath]);
+  const activeInfoPage = useMemo(
+    () => (route.kind === 'info' ? INFO_PAGES_MAP[route.path] ?? null : null),
+    [route]
+  );
 
   const navigate = useCallback(
     (to: string, hashId?: string) => {
@@ -135,6 +147,11 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       document.title = lp
         ? `${lp.shortName} · Nívora-PT`
         : 'Produto · Nívora-PT';
+    } else if (route.kind === 'info') {
+      const page = INFO_PAGES_MAP[route.path];
+      document.title = page
+        ? `${page.title} — Nívora-PT`
+        : 'Informação — Nívora-PT';
     } else {
       document.title = 'Página não encontrada · Nívora-PT';
     }
@@ -145,6 +162,7 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       value={{
         currentPath,
         route,
+        activeInfoPage,
         isLanding: route.kind === 'landing',
         isNotFound: route.kind === 'not-found',
         navigate,

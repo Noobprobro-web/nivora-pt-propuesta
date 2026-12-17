@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, Compass, Search, Sparkles } from 'lucide-react';
+import { ArrowLeft, Compass, Headphones, Search } from 'lucide-react';
 import { useRouter } from '../context/RouterContext';
 import { DEPARTMENTS, PRODUCTS } from '../data/catalog';
 import { assetUrl, formatEUR } from '../utils/format';
@@ -142,11 +142,11 @@ export const NotFoundPage: React.FC = () => {
           </button>
           <button
             type="button"
-            onClick={() => navigate('/byemold')}
+            onClick={() => navigate('/apoio-ao-cliente')}
             className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#DECBC0] bg-[#F3EBE6] px-5 py-3 text-xs font-bold text-[#181615] hover:bg-[#D5BDAF]"
           >
-            <Sparkles className="h-4 w-4 text-[#6E5040]" aria-hidden="true" />
-            <span>Explorar Gel ByeMold</span>
+            <Headphones className="h-4 w-4 text-[#6E5040]" aria-hidden="true" />
+            <span>Apoio ao Cliente</span>
           </button>
         </div>
       </div>
