@@ -36,7 +36,7 @@ function renderBoldText(text: string): React.ReactNode[] {
     const match = part.match(/^<strong>(.*)<\/strong>$/);
     if (match) {
       return (
-        <strong key={idx} className="font-semibold text-[#0F172A]">
+        <strong key={idx} className="font-semibold text-[#181615]">
           {match[1]}
         </strong>
       );
@@ -228,14 +228,14 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
   } as React.CSSProperties;
 
   return (
-    <div style={themeVars} className="bg-white text-[#0F172A]">
+    <div style={themeVars} className="bg-white text-[#181615]">
       {/* Breadcrumb + Hero Section */}
       <section className="mx-auto max-w-7xl px-4 pt-5 pb-12 sm:px-6 lg:px-8 lg:pt-8 lg:pb-16">
-        <nav aria-label="Caminho de navegação" className="mb-5 flex items-center gap-2 text-xs text-[#64748B]">
+        <nav aria-label="Caminho de navegação" className="mb-5 flex items-center gap-2 text-xs text-[#78716C]">
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="cursor-pointer hover:text-[#0F172A]"
+            className="cursor-pointer hover:text-[#181615]"
           >
             Início
           </button>
@@ -243,18 +243,18 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
           <button
             type="button"
             onClick={() => navigate(`/categoria/${config.categorySlug}`)}
-            className="cursor-pointer hover:text-[#0F172A]"
+            className="cursor-pointer hover:text-[#181615]"
           >
             {config.category}
           </button>
           <span aria-hidden="true">/</span>
-          <span className="font-semibold text-[#0F172A]">{config.shortName}</span>
+          <span className="font-semibold text-[#181615]">{config.shortName}</span>
         </nav>
 
         <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Left: 1:1 Gallery */}
           <div className="lg:col-span-6 lg:sticky lg:top-28">
-            <div className="overflow-hidden rounded-3xl border border-[#E2E8F0] bg-[#F9FBFA] shadow-sm">
+            <div className="overflow-hidden rounded-3xl border border-[#E6DED8] bg-[#FAF8F6] shadow-sm">
               <div className="aspect-square w-full overflow-hidden">
                 <img
                   key={activeImage.src}
@@ -266,7 +266,7 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
             </div>
 
             {config.hero.gallery.length > 1 && (
-              <div className="mt-3 grid grid-cols-6 gap-2">
+              <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1 lg:grid lg:grid-cols-6 lg:overflow-visible lg:pb-0">
                 {config.hero.gallery.map((item, idx) => {
                   const selected = idx === activeImageIdx;
                   return (
@@ -276,10 +276,10 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
                       onClick={() => setActiveImageIdx(idx)}
                       aria-label={`Ver imagem ${idx + 1}: ${item.label || item.alt}`}
                       aria-pressed={selected}
-                      className={`aspect-square cursor-pointer overflow-hidden rounded-xl border-2 bg-white transition-all ${
+                      className={`h-16 w-16 shrink-0 cursor-pointer overflow-hidden rounded-xl border-2 bg-white transition-all lg:aspect-square lg:h-auto lg:w-auto ${
                         selected
                           ? 'border-[var(--lp-accent)] ring-2 ring-[var(--lp-accent)]/20'
-                          : 'border-[#E2E8F0] opacity-75 hover:opacity-100'
+                          : 'border-[#E6DED8] opacity-75 hover:opacity-100'
                       }`}
                     >
                       <img
@@ -308,26 +308,26 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
                 >
                   {config.hero.eyebrow}
                 </span>
-                <div className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F172A] tabular-nums">
+                <div className="inline-flex items-center gap-1 text-xs font-semibold text-[#181615] tabular-nums">
                   <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
                   <span>{config.hero.rating.toFixed(1)}</span>
-                  <span className="text-[#64748B]">({config.hero.reviewsCount} avaliações)</span>
+                  <span className="text-[#78716C]">({config.hero.reviewsCount} avaliações)</span>
                 </div>
               </div>
 
-              <h1 className="font-display mt-3 text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-4xl">
+              <h1 className="font-display mt-3 text-3xl font-extrabold tracking-tight text-[#181615] sm:text-4xl">
                 {config.hero.title}
               </h1>
 
-              <p className="mt-3 text-sm leading-relaxed text-[#475569] sm:text-base">
+              <p className="mt-3 text-sm leading-relaxed text-[#57534E] sm:text-base">
                 {config.hero.subtitle}
               </p>
             </div>
 
             {/* Key highlights */}
-            <ul className="space-y-2 rounded-2xl border border-[#E2E8F0] bg-[#F9FBFA] p-4">
+            <ul className="space-y-2 rounded-2xl border border-[#E6DED8] bg-[#FAF8F6] p-4">
               {config.hero.highlights.map((bullet) => (
-                <li key={bullet} className="flex items-start gap-2.5 text-xs font-medium text-[#0F172A] sm:text-sm">
+                <li key={bullet} className="flex items-start gap-2.5 text-xs font-medium text-[#181615] sm:text-sm">
                   <CheckCircle2
                     style={{ color: 'var(--lp-accent)' }}
                     className="mt-0.5 h-4 w-4 shrink-0"
@@ -340,20 +340,20 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
 
             {/* Direct Price Block (when product has no packs) */}
             {!hasPacks && (
-              <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#E2E8F0] bg-[#F9FBFA] px-4 py-3.5">
+              <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#E6DED8] bg-[#FAF8F6] px-4 py-3.5">
                 <div className="flex items-baseline gap-2.5">
-                  <span className="tabular-nums text-3xl font-extrabold text-[#0F172A]">
+                  <span className="tabular-nums text-3xl font-extrabold text-[#181615]">
                     {formatEUR(activePrice)}
                   </span>
                   {activeCompareAt > activePrice && (
-                    <span className="tabular-nums text-base text-[#64748B] line-through">
+                    <span className="tabular-nums text-base text-[#78716C] line-through">
                       {formatEUR(activeCompareAt)}
                     </span>
                   )}
                 </div>
                 {directSavings > 0 && (
                   <span className="tabular-nums inline-flex items-center rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-xs font-bold text-[#15803D]">
-                    -{directDiscountPct}% · Poupa {formatEUR(directSavings)}
+                    -{directDiscountPct}% · Poupe {formatEUR(directSavings)}
                   </span>
                 )}
               </div>
@@ -369,9 +369,9 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
 
                   return (
                     <div key={group.id}>
-                      <p className="text-xs font-bold text-[#475569]">
+                      <p className="text-xs font-bold text-[#57534E]">
                         <span className="tracking-wider uppercase">{group.label}:</span>{' '}
-                        <span className="font-extrabold text-[#0F172A]">
+                        <span className="font-extrabold text-[#181615]">
                           {activeOption?.label}
                         </span>
                       </p>
@@ -399,12 +399,12 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
                                   }))
                                 }
                                 style={{
-                                  backgroundColor: option.swatchHex ?? '#0F172A',
+                                  backgroundColor: option.swatchHex ?? '#181615',
                                   boxShadow: selected
                                     ? '0 0 0 2px #FFFFFF, 0 0 0 4px var(--lp-accent)'
-                                    : 'inset 0 0 0 1px rgba(15, 23, 42, 0.16)',
+                                    : 'inset 0 0 0 1px rgba(24, 22, 21, 0.16)',
                                 }}
-                                className="h-8 w-8 cursor-pointer rounded-full transition-transform duration-150 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F172A]"
+                                className="h-8 w-8 cursor-pointer rounded-full transition-transform duration-150 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#181615]"
                               >
                                 <span className="sr-only">{option.label}</span>
                               </button>
@@ -440,10 +440,10 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
                                       }
                                     : undefined
                                 }
-                                className={`tabular-nums inline-flex h-10 min-w-[44px] cursor-pointer items-center justify-center rounded-lg border px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F172A] ${
+                                className={`tabular-nums inline-flex h-10 min-w-[44px] cursor-pointer items-center justify-center rounded-lg border px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181615] ${
                                   selected
                                     ? ''
-                                    : 'border-[#E2E8F0] bg-white text-[#0F172A] hover:border-[#CBD5E1]'
+                                    : 'border-[#E6DED8] bg-white text-[#181615] hover:border-[#D6CBC2]'
                                 }`}
                               >
                                 {option.label}
@@ -461,7 +461,7 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
             {/* Optional Packs */}
             {hasPacks && (
               <div className="space-y-2.5">
-                <span className="block text-xs font-bold tracking-wide text-[#0F172A] uppercase">
+                <span className="block text-xs font-bold tracking-wide text-[#181615] uppercase">
                   {config.packsSectionTitle ?? 'Escolha a sua opção'}
                 </span>
                 <div className="space-y-2.5">
@@ -484,7 +484,7 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
                         className={`relative flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 p-4 text-left transition-all ${
                           selected
                             ? 'shadow-sm'
-                            : 'border-[#E2E8F0] bg-white hover:border-[#CBD5E1]'
+                            : 'border-[#E6DED8] bg-white hover:border-[#D6CBC2]'
                         }`}
                       >
                         <div className="flex items-start gap-3">
@@ -498,14 +498,14 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
                                 : undefined
                             }
                             className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
-                              selected ? 'text-white' : 'border-[#CBD5E1] bg-white'
+                              selected ? 'text-white' : 'border-[#D6CBC2] bg-white'
                             }`}
                           >
                             {selected && <Check className="h-3 w-3" aria-hidden="true" />}
                           </span>
                           <div>
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="font-display text-sm font-bold text-[#0F172A] sm:text-base">
+                              <span className="font-display text-sm font-bold text-[#181615] sm:text-base">
                                 {pack.title}
                               </span>
                               {pack.badge && (
@@ -517,7 +517,7 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
                                 </span>
                               )}
                             </div>
-                            <p className="mt-0.5 text-xs text-[#475569]">{pack.subtitle}</p>
+                            <p className="mt-0.5 text-xs text-[#57534E]">{pack.subtitle}</p>
                             <p className="mt-1 inline-flex items-center gap-1.5 text-[11px] font-bold text-[#15803D]">
                               <span>{pack.discountLabel}</span>
                               <span aria-hidden="true">·</span>
@@ -527,10 +527,10 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
                         </div>
 
                         <div className="shrink-0 text-right tabular-nums">
-                          <div className="text-lg font-extrabold text-[#0F172A] sm:text-xl">
+                          <div className="text-lg font-extrabold text-[#181615] sm:text-xl">
                             {formatEUR(pack.price)}
                           </div>
-                          <div className="text-xs text-[#64748B] line-through">
+                          <div className="text-xs text-[#78716C] line-through">
                             {formatEUR(pack.compareAt)}
                           </div>
                         </div>
@@ -547,7 +547,7 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
                 type="button"
                 onClick={handleAddToCart}
                 style={{ backgroundColor: 'var(--lp-accent)' }}
-                className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl px-6 py-4 text-base font-bold text-white shadow-lg shadow-slate-900/10 transition-transform hover:opacity-95 active:scale-[0.99]"
+                className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl px-6 py-4 text-base font-bold text-white shadow-lg shadow-[#181615]/10 transition-transform hover:opacity-95 active:scale-[0.99]"
               >
                 <ShoppingBag className="h-5 w-5" aria-hidden="true" />
                 <span>
@@ -558,40 +558,40 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
               <button
                 type="button"
                 onClick={() => setCodModalOpen(true)}
-                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[#CBD5E1] bg-white px-6 py-3.5 text-sm font-bold text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
+                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[#D6CBC2] bg-white px-6 py-3.5 text-sm font-bold text-[#181615] transition-colors hover:bg-[#FAF8F6]"
               >
                 <Truck className="h-4 w-4" aria-hidden="true" />
                 <span>Encomenda rápida · Pagamento na entrega</span>
               </button>
 
-              <p className="text-center text-xs font-medium text-[#475569]">
+              <p className="text-center text-xs font-medium text-[#57534E]">
                 {config.hero.guaranteeNote}
               </p>
             </div>
 
             {/* Portugal Delivery Timeline */}
-            <div className="grid grid-cols-3 gap-2 rounded-2xl border border-[#E2E8F0] bg-[#F9FBFA] p-3.5 text-center text-xs">
-              <div>
+            <div className="grid grid-cols-3 divide-x divide-[#E6DED8] border-y border-[#E6DED8] py-3 text-center text-xs">
+              <div className="px-2">
                 <PackageCheck
                   style={{ color: 'var(--lp-accent)' }}
                   className="mx-auto h-4 w-4"
                   aria-hidden="true"
                 />
-                <div className="mt-1 font-bold text-[#0F172A]">Encomenda</div>
-                <div className="text-[11px] text-[#475569]">{timeline.orderedLabel}</div>
+                <div className="mt-1 font-bold text-[#181615]">Encomenda</div>
+                <div className="text-[11px] text-[#57534E]">{timeline.orderedLabel}</div>
               </div>
-              <div>
+              <div className="px-2">
                 <Truck
                   style={{ color: 'var(--lp-accent)' }}
                   className="mx-auto h-4 w-4"
                   aria-hidden="true"
                 />
-                <div className="mt-1 font-bold text-[#0F172A]">Expedição</div>
-                <div className="text-[11px] text-[#475569]">{timeline.shippedLabel}</div>
+                <div className="mt-1 font-bold text-[#181615]">Expedição</div>
+                <div className="text-[11px] text-[#57534E]">{timeline.shippedLabel}</div>
               </div>
-              <div>
+              <div className="px-2">
                 <ShieldCheck className="mx-auto h-4 w-4 text-[#15803D]" aria-hidden="true" />
-                <div className="mt-1 font-bold text-[#0F172A]">Entrega PT</div>
+                <div className="mt-1 font-bold text-[#181615]">Entrega PT</div>
                 <div className="text-[11px] font-semibold text-[#15803D]">
                   {timeline.deliveryRangeLabel}
                 </div>
@@ -621,7 +621,7 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
                         isEven ? 'lg:order-2' : 'lg:order-1'
                       }`}
                     >
-                      <div className="overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white shadow-sm">
+                      <div className="overflow-hidden rounded-3xl border border-[#E6DED8] bg-white shadow-sm">
                         <div className="aspect-square w-full overflow-hidden">
                           <img
                             src={assetUrl(block.image)}
@@ -644,17 +644,17 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
                       >
                         {block.eyebrow}
                       </span>
-                      <h2 className="font-display text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
+                      <h2 className="font-display text-2xl font-extrabold tracking-tight text-[#181615] sm:text-3xl">
                         {block.title}
                       </h2>
-                      <p className="text-sm leading-relaxed text-[#475569] sm:text-base">
+                      <p className="text-sm leading-relaxed text-[#57534E] sm:text-base">
                         {renderBoldText(block.htmlBody)}
                       </p>
                       <ul className="space-y-2 pt-2">
                         {block.highlights.map((item) => (
                           <li
                             key={item}
-                            className="flex items-center gap-2.5 text-sm font-medium text-[#0F172A]"
+                            className="flex items-center gap-2.5 text-sm font-medium text-[#181615]"
                           >
                             <CheckCircle2
                               style={{ color: 'var(--lp-accent)' }}
@@ -677,18 +677,18 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
       {/* Interactive Step-by-Step Demo */}
       <section
         id="lp-como-funciona"
-        className="border-y border-[#E2E8F0] bg-[#0F172A] py-16 text-white sm:py-20"
+        className="border-y border-[#2E2926] bg-[#181615] py-16 text-white sm:py-20"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <div className="max-w-2xl">
-              <span className="text-xs font-bold tracking-wider text-[#5EEAD4] uppercase">
+              <span className="text-xs font-bold tracking-wider text-[#D5BDAF] uppercase">
                 {config.demoSection.eyebrow}
               </span>
               <h2 className="font-display mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
                 {config.demoSection.title}
               </h2>
-              <p className="mt-2 text-sm text-slate-300 sm:text-base">
+              <p className="mt-2 text-sm text-[#D6CBC2] sm:text-base">
                 {config.demoSection.subtitle}
               </p>
             </div>
@@ -704,17 +704,22 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
                       onClick={() => setActiveDemoIdx(idx)}
                       className={`w-full cursor-pointer rounded-2xl border p-5 text-left transition-all ${
                         active
-                          ? 'border-[#5EEAD4] bg-slate-800/90 shadow-lg'
-                          : 'border-slate-800 bg-slate-900/60 hover:border-slate-700'
+                          ? 'border-[#D5BDAF] bg-[#24201E] shadow-lg'
+                          : 'border-[#2E2926] bg-[#24201E]/50 hover:border-[#3E3834]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-3">
                           <span
+                            style={
+                              active
+                                ? { backgroundColor: 'var(--lp-accent)' }
+                                : undefined
+                            }
                             className={`inline-flex h-8 w-8 items-center justify-center rounded-xl text-xs font-bold tabular-nums ${
                               active
-                                ? 'bg-[#0F766E] text-white'
-                                : 'bg-slate-800 text-slate-300'
+                                ? 'text-white'
+                                : 'bg-[#2E2926] text-[#D6CBC2]'
                             }`}
                           >
                             {step.stepNumber}
@@ -723,12 +728,12 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
                             {step.title}
                           </h3>
                         </div>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-[#5EEAD4]">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#181615] px-2.5 py-1 text-[11px] font-semibold text-[#D5BDAF]">
                           <Clock className="h-3 w-3" aria-hidden="true" />
                           {step.durationLabel}
                         </span>
                       </div>
-                      <p className="mt-2.5 pl-11 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                      <p className="mt-2.5 pl-11 text-xs leading-relaxed text-[#D6CBC2] sm:text-sm">
                         {step.description}
                       </p>
                     </button>
@@ -737,7 +742,7 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
               </div>
 
               <div className="lg:col-span-6">
-                <div className="overflow-hidden rounded-3xl border border-slate-700 bg-slate-900">
+                <div className="overflow-hidden rounded-3xl border border-[#2E2926] bg-[#24201E]">
                   <div className="aspect-square w-full overflow-hidden">
                     <img
                       key={activeStep.image}
@@ -765,21 +770,21 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
                 >
                   {config.specsSection.eyebrow}
                 </span>
-                <h2 className="font-display mt-2 text-2xl font-extrabold text-[#0F172A] sm:text-3xl">
+                <h2 className="font-display mt-2 text-2xl font-extrabold text-[#181615] sm:text-3xl">
                   {config.specsSection.title}
                 </h2>
-                <p className="mt-2 text-sm text-[#475569]">
+                <p className="mt-2 text-sm text-[#57534E]">
                   {config.specsSection.subtitle}
                 </p>
 
                 <div
                   style={{ backgroundColor: 'var(--lp-pastel-bg)' }}
-                  className="mt-6 rounded-2xl border border-[#E2E8F0] p-5"
+                  className="mt-6 rounded-2xl border border-[#E6DED8] p-5"
                 >
-                  <h3 className="font-display text-sm font-bold text-[#0F172A]">
+                  <h3 className="font-display text-sm font-bold text-[#181615]">
                     O que inclui a embalagem
                   </h3>
-                  <ul className="mt-3 space-y-2 text-xs text-[#475569] sm:text-sm">
+                  <ul className="mt-3 space-y-2 text-xs text-[#57534E] sm:text-sm">
                     {config.specsSection.includedInBox.map((line) => (
                       <li key={line} className="flex items-start gap-2">
                         <CheckCircle2
@@ -795,16 +800,16 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
               </div>
 
               <div className="lg:col-span-7">
-                <dl className="divide-y divide-[#E2E8F0] rounded-3xl border border-[#E2E8F0] bg-[#F9FBFA]">
+                <dl className="divide-y divide-[#E6DED8] rounded-3xl border border-[#E6DED8] bg-[#FAF8F6]">
                   {config.specsSection.items.map((spec) => (
                     <div
                       key={spec.label}
                       className="grid gap-1 px-5 py-4 sm:grid-cols-3 sm:gap-4"
                     >
-                      <dt className="text-xs font-bold text-[#0F172A] sm:text-sm">
+                      <dt className="text-xs font-bold text-[#181615] sm:text-sm">
                         {spec.label}
                       </dt>
-                      <dd className="text-xs text-[#475569] sm:col-span-2 sm:text-sm">
+                      <dd className="text-xs text-[#57534E] sm:col-span-2 sm:text-sm">
                         {spec.value}
                       </dd>
                     </div>
@@ -820,7 +825,7 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
       <section
         id="lp-avaliacoes"
         style={{ backgroundColor: 'var(--lp-pastel-bg)' }}
-        className="border-t border-[#E2E8F0] py-16 sm:py-20"
+        className="border-t border-[#E6DED8] py-16 sm:py-20"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
@@ -832,15 +837,15 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
                 >
                   {config.reviewsSection.eyebrow}
                 </span>
-                <h2 className="font-display mt-2 text-2xl font-extrabold text-[#0F172A] sm:text-3xl">
+                <h2 className="font-display mt-2 text-2xl font-extrabold text-[#181615] sm:text-3xl">
                   {config.reviewsSection.title}
                 </h2>
               </div>
 
-              <div className="inline-flex items-center gap-2 rounded-2xl border border-[#E2E8F0] bg-white px-4 py-2.5 text-sm font-bold text-[#0F172A] tabular-nums">
+              <div className="inline-flex items-center gap-2 rounded-2xl border border-[#E6DED8] bg-white px-4 py-2.5 text-sm font-bold text-[#181615] tabular-nums">
                 <Star className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden="true" />
                 <span>{config.reviewsSection.averageRating.toFixed(1)} / 5</span>
-                <span className="text-xs font-normal text-[#64748B]">
+                <span className="text-xs font-normal text-[#78716C]">
                   ({config.reviewsSection.totalReviews} avaliações)
                 </span>
               </div>
@@ -850,7 +855,7 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
               {config.reviewsSection.reviews.map((rev) => (
                 <article
                   key={rev.id}
-                  className="flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs"
+                  className="flex flex-col justify-between rounded-2xl border border-[#E6DED8] bg-white p-5 shadow-xs"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
@@ -863,19 +868,19 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
                           />
                         ))}
                       </div>
-                      <span className="text-[11px] text-[#64748B]">{rev.dateLabel}</span>
+                      <span className="text-[11px] text-[#78716C]">{rev.dateLabel}</span>
                     </div>
 
-                    <h3 className="font-display mt-3 text-sm font-bold text-[#0F172A]">
+                    <h3 className="font-display mt-3 text-sm font-bold text-[#181615]">
                       {rev.title}
                     </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#475569]">
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#57534E]">
                       «{rev.body}»
                     </p>
                   </div>
 
-                  <div className="mt-4 border-t border-[#E2E8F0] pt-3 text-xs">
-                    <div className="flex items-center gap-1.5 font-bold text-[#0F172A]">
+                  <div className="mt-4 border-t border-[#E6DED8] pt-3 text-xs">
+                    <div className="flex items-center gap-1.5 font-bold text-[#181615]">
                       <MapPin
                         style={{ color: 'var(--lp-accent)' }}
                         className="h-3.5 w-3.5"
@@ -907,7 +912,7 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
               >
                 Perguntas Frequentes
               </span>
-              <h2 className="font-display mt-2 text-2xl font-extrabold text-[#0F172A] sm:text-3xl">
+              <h2 className="font-display mt-2 text-2xl font-extrabold text-[#181615] sm:text-3xl">
                 Dúvidas sobre o {config.shortName}
               </h2>
             </div>
@@ -916,16 +921,16 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
               {config.faqs.map((faq) => (
                 <details
                   key={faq.id}
-                  className="faq-item group rounded-2xl border border-[#E2E8F0] bg-[#F9FBFA] open:bg-white open:shadow-sm"
+                  className="faq-item group rounded-2xl border border-[#E6DED8] bg-[#FAF8F6] open:bg-white open:shadow-sm"
                 >
-                  <summary className="flex cursor-pointer items-center justify-between gap-4 px-5 py-4 text-sm font-bold text-[#0F172A] select-none sm:text-base">
+                  <summary className="flex cursor-pointer items-center justify-between gap-4 px-5 py-4 text-sm font-bold text-[#181615] select-none sm:text-base">
                     <span>{faq.question}</span>
                     <ChevronDown
-                      className="h-4 w-4 shrink-0 text-[#475569] transition-transform duration-200 group-open:rotate-180"
+                      className="h-4 w-4 shrink-0 text-[#57534E] transition-transform duration-200 group-open:rotate-180"
                       aria-hidden="true"
                     />
                   </summary>
-                  <div className="border-t border-[#E2E8F0]/70 px-5 pt-3 pb-4 text-xs leading-relaxed text-[#475569] sm:text-sm">
+                  <div className="border-t border-[#E6DED8]/70 px-5 pt-3 pb-4 text-xs leading-relaxed text-[#57534E] sm:text-sm">
                     {faq.answer}
                   </div>
                 </details>
@@ -937,16 +942,16 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
 
       {/* Mobile sticky CTA bar (auto-hides when hero CTA or footer is visible) */}
       {showStickyBar && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E2E8F0] bg-white/95 px-4 py-3 shadow-2xl backdrop-blur-lg md:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E6DED8] bg-white/95 px-4 py-3 shadow-2xl backdrop-blur-lg md:hidden">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="truncate text-xs font-bold text-[#0F172A]">
+              <p className="truncate text-xs font-bold text-[#181615]">
                 {variantSummary}
               </p>
-              <p className="text-xs font-extrabold text-[#0F172A] tabular-nums">
+              <p className="text-xs font-extrabold text-[#181615] tabular-nums">
                 {formatEUR(activePrice)}{' '}
                 {activeCompareAt > activePrice && (
-                  <span className="font-normal text-[#64748B] line-through">
+                  <span className="font-normal text-[#78716C] line-through">
                     {formatEUR(activeCompareAt)}
                   </span>
                 )}

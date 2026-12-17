@@ -28,9 +28,9 @@ export const Footer: React.FC = () => {
       className="border-t border-[#2E2926] bg-[#181615] text-[#E6DED8]"
     >
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
           {/* Brand & Value prop */}
-          <div className="space-y-4 sm:col-span-2 lg:col-span-4">
+          <div className="space-y-4">
             <button
               type="button"
               onClick={() => navigate('/')}
@@ -56,41 +56,15 @@ export const Footer: React.FC = () => {
                 <span>Pagamento na entrega, MB WAY e Multibanco</span>
               </div>
             </div>
-            <div className="max-w-sm rounded-xl border border-[#2E2926] bg-[#221F1D] p-3 text-[11px] leading-relaxed text-[#B8AFA9]">
-              <p className="font-semibold text-[#FAF8F6]">
-                Nívora-PT Comércio Digital, Lda. (Dados Demo)
-              </p>
-              <p>NIPC: 500 000 000 · Lisboa, Portugal · suporte@nivora-pt.com</p>
-            </div>
           </div>
 
-          {/* Categories Col 1 */}
-          <div className="lg:col-span-2">
+          {/* Categories */}
+          <div>
             <h2 className="font-display text-xs font-bold tracking-wider text-white uppercase">
-              Categorias Principais
+              Categorias
             </h2>
-            <ul className="mt-4 space-y-2.5 text-xs">
-              {DEPARTMENTS.slice(0, 5).map((dept) => (
-                <li key={dept.id}>
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/categoria/${dept.slug}`)}
-                    className="cursor-pointer text-left text-[#B8AFA9] transition-colors hover:text-white"
-                  >
-                    {dept.name}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Categories Col 2 */}
-          <div className="lg:col-span-2">
-            <h2 className="font-display text-xs font-bold tracking-wider text-white uppercase">
-              Mais Departamentos
-            </h2>
-            <ul className="mt-4 space-y-2.5 text-xs">
-              {DEPARTMENTS.slice(5, 10).map((dept) => (
+            <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs">
+              {DEPARTMENTS.map((dept) => (
                 <li key={dept.id}>
                   <button
                     type="button"
@@ -105,7 +79,7 @@ export const Footer: React.FC = () => {
           </div>
 
           {/* Apoio ao Cliente */}
-          <div className="lg:col-span-2">
+          <div>
             <h2 className="font-display text-xs font-bold tracking-wider text-white uppercase">
               Apoio ao Cliente
             </h2>
@@ -125,7 +99,7 @@ export const Footer: React.FC = () => {
           </div>
 
           {/* Informação Legal (PT) */}
-          <div className="lg:col-span-2">
+          <div>
             <h2 className="font-display text-xs font-bold tracking-wider text-white uppercase">
               Informação Legal (PT)
             </h2>
@@ -153,8 +127,7 @@ export const Footer: React.FC = () => {
 
         <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-[#2E2926] pt-6 text-[11px] text-[#B8AFA9] sm:flex-row sm:items-center">
           <p>
-            © {new Date().getFullYear()} Nívora-PT · Proposta interativa concebida por{' '}
-            <strong className="text-white">Joha IA Studio</strong>.
+            © {new Date().getFullYear()} Nívora-PT Comércio Digital, Lda. · NIPC: 500 000 000 · Lisboa, Portugal · suporte@nivora-pt.com
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <button

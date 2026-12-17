@@ -40,9 +40,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   return (
     <article
       onClick={handleOpenProduct}
-      className="group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#E6DED8] bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D5BDAF] hover:shadow-lg hover:shadow-[#181615]/5"
+      className="group relative flex cursor-pointer flex-col"
     >
-      <div className="relative aspect-square w-full overflow-hidden bg-[#F2ECE7]">
+      <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-[#F2ECE7]">
         <img
           src={assetUrl(product.image)}
           alt={product.imageAlt}
@@ -50,24 +50,32 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
         {product.badge && (
-          <span className="absolute top-3 left-3 inline-flex items-center rounded-full bg-[#181615]/90 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-white backdrop-blur-sm">
+          <span className="absolute top-2.5 left-2.5 inline-flex items-center rounded-full bg-[#181615]/90 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-white backdrop-blur-sm">
             {product.badge}
           </span>
         )}
+        <button
+          type="button"
+          onClick={handleQuickAdd}
+          aria-label={`Adicionar ${product.shortTitle} ao carrinho`}
+          className="absolute right-2.5 bottom-2.5 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#181615] text-[#FAF8F6] shadow-md transition-transform active:scale-95 sm:hidden"
+        >
+          <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+        </button>
       </div>
 
-      <div className="flex flex-1 flex-col justify-between p-3.5 sm:p-4">
+      <div className="flex flex-1 flex-col justify-between pt-3">
         <div>
           <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[#78716C]">
             <span className="truncate">{product.category}</span>
             <span className="inline-flex shrink-0 items-center gap-1 text-[#181615] tabular-nums">
               <Star className="h-3 w-3 fill-amber-400 text-amber-400" aria-hidden="true" />
               {product.rating.toFixed(1)}
-              <span className="text-[#78716C]">({product.reviewsCount})</span>
+              <span className="hidden text-[#78716C] sm:inline">({product.reviewsCount})</span>
             </span>
           </div>
 
-          <h3 className="font-display mt-1.5 text-sm font-bold leading-snug text-[#181615] sm:text-base">
+          <h3 className="font-display mt-1 line-clamp-2 text-sm font-bold leading-snug text-[#181615] sm:text-base">
             <a
               href={assetUrl(product.route.replace(/^\//, ''))}
               onClick={(e) => {
@@ -81,37 +89,32 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             </a>
           </h3>
 
-          <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#57534E]">
+          <p className="mt-1 hidden line-clamp-2 text-xs leading-relaxed text-[#57534E] sm:block">
             {product.shortDescription}
           </p>
         </div>
 
-        <div className="mt-4 flex items-end justify-between gap-2 border-t border-[#E6DED8]/80 pt-3">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-1.5 tabular-nums">
-              <span className="text-base font-bold text-[#181615] sm:text-lg">
-                {formatEUR(product.price)}
-              </span>
-              <span className="text-xs text-[#78716C] line-through">
-                {formatEUR(product.compareAt)}
-              </span>
-              <span className="rounded-md bg-[#ECFDF5] px-1.5 py-0.5 text-[11px] font-bold text-[#15803D]">
-                -{product.discountPercent}%
-              </span>
-            </div>
-            <p className="mt-0.5 text-[11px] font-medium text-[#15803D]">
-              Envio grátis 48–72 h
-            </p>
+        <div className="mt-2.5 flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-baseline gap-1.5 tabular-nums">
+            <span className="text-sm font-bold text-[#181615] sm:text-base">
+              {formatEUR(product.price)}
+            </span>
+            <span className="text-xs text-[#78716C] line-through">
+              {formatEUR(product.compareAt)}
+            </span>
+            <span className="rounded bg-[#ECFDF5] px-1.5 py-0.5 text-[11px] font-bold text-[#15803D]">
+              -{product.discountPercent}%
+            </span>
           </div>
 
           <button
             type="button"
             onClick={handleQuickAdd}
             aria-label={`Adicionar ${product.shortTitle} ao carrinho`}
-            className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#C4A898] bg-[#D5BDAF] px-3 text-xs font-bold text-[#181615] transition-colors hover:bg-[#C4A898] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D5BDAF] focus-visible:ring-offset-2"
+            className="hidden h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#DECBC0] bg-[#F3EBE6] px-3 text-xs font-bold text-[#181615] transition-colors hover:bg-[#D5BDAF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D5BDAF] focus-visible:ring-offset-2 sm:inline-flex"
           >
             <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">Adicionar</span>
+            <span>Adicionar</span>
           </button>
         </div>
       </div>

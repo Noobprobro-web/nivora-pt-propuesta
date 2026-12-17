@@ -54,15 +54,6 @@ export const HomePage: React.FC = () => {
     <div className="bg-[#FAF8F6] text-[#181615]">
       {/* Editorial Hero */}
       <section className="relative overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 right-0 h-96 w-96 rounded-full bg-[#D5BDAF]/25 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-24 -left-24 h-72 w-72 rounded-full bg-[#D5BDAF]/25 blur-3xl"
-        />
-
         <div className="relative mx-auto max-w-7xl px-4 pt-8 pb-12 sm:px-6 lg:px-8 lg:pt-12 lg:pb-16">
           <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-6 space-y-6">
@@ -80,7 +71,7 @@ export const HomePage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => scrollToId('catalogo')}
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-[#C4A898] bg-[#D5BDAF] px-6 py-3.5 text-sm font-bold text-[#181615] shadow-lg shadow-[#D5BDAF]/30 transition-colors hover:bg-[#C4A898]"
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-[#181615] px-6 py-3.5 text-sm font-bold text-[#FAF8F6] shadow-sm transition-colors hover:bg-[#2E2A28]"
                   >
                     <span>Explorar catálogo</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -114,15 +105,13 @@ export const HomePage: React.FC = () => {
 
             <div className="lg:col-span-6">
               <Reveal delay={100}>
-                <div className="rounded-3xl border-2 border-[#D5BDAF] bg-[#F3EBE6]/50 p-1.5 shadow-md shadow-[#D5BDAF]/20">
-                  <div className="aspect-square w-full overflow-hidden rounded-[1.25rem] bg-white">
-                    <img
-                      src={assetUrl('/images/hero-home.jpg')}
-                      alt="Ambiente luminoso e prático em casa portuguesa com soluções Nívora-PT"
-                      fetchPriority="high"
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
+                <div className="aspect-square w-full overflow-hidden rounded-xl bg-[#F2ECE7]">
+                  <img
+                    src={assetUrl('/images/hero-home.jpg')}
+                    alt="Ambiente luminoso e prático em casa portuguesa com soluções Nívora-PT"
+                    fetchPriority="high"
+                    className="h-full w-full object-cover"
+                  />
                 </div>
               </Reveal>
             </div>
@@ -194,7 +183,7 @@ export const HomePage: React.FC = () => {
         <Reveal>
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <span className="text-xs font-bold tracking-wider text-[#6E5040] uppercase">
+              <span className="text-[11px] font-semibold tracking-[0.14em] text-[#6E5040] uppercase">
                 Catálogo por secção
               </span>
               <h2 className="font-display mt-1.5 text-2xl font-extrabold tracking-tight text-[#181615] sm:text-3xl">
@@ -212,20 +201,18 @@ export const HomePage: React.FC = () => {
                 key={dept.id}
                 type="button"
                 onClick={() => navigate(`/categoria/${dept.slug}`)}
-                className="group flex cursor-pointer flex-col justify-between rounded-2xl border border-[#E6DED8] bg-white p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D5BDAF] hover:bg-[#F3EBE6]/60 hover:shadow-lg hover:shadow-[#D5BDAF]/20"
+                className="group flex cursor-pointer flex-col justify-between rounded-xl bg-[#F3EBE6]/85 p-4 text-left transition-colors duration-200 hover:bg-[#FFFFFF] hover:ring-1 hover:ring-[#E6DED8] sm:p-5"
               >
-                <div className="flex items-center justify-between">
-                  <span className="font-display inline-flex h-7 min-w-7 items-center justify-center rounded-lg bg-[#F3EBE6] px-2 text-xs font-extrabold tracking-wider text-[#181615] tabular-nums transition-colors group-hover:bg-[#D5BDAF] group-hover:text-[#181615]">
+                <div className="flex items-center justify-between text-xs font-semibold text-[#6E5040]">
+                  <span className="font-display tracking-wider tabular-nums">
                     {dept.number}
                   </span>
-                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#F3EBE6] text-[#57534E] transition-colors group-hover:bg-[#D5BDAF] group-hover:text-[#181615]">
-                    <ArrowRight
-                      className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
-                  </span>
+                  <ArrowRight
+                    className="h-4 w-4 text-[#78716C] transition-transform group-hover:translate-x-0.5 group-hover:text-[#181615]"
+                    aria-hidden="true"
+                  />
                 </div>
-                <div className="mt-4">
+                <div className="mt-5">
                   <h3 className="font-display text-sm font-bold text-[#181615] sm:text-base">
                     {dept.name}
                   </h3>
@@ -248,7 +235,7 @@ export const HomePage: React.FC = () => {
           <Reveal>
             <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
               <div>
-                <span className="text-xs font-bold tracking-wider text-[#6E5040] uppercase">
+                <span className="text-[11px] font-semibold tracking-[0.14em] text-[#6E5040] uppercase">
                   Seleção em destaque
                 </span>
                 <h2 className="font-display mt-1.5 text-2xl font-extrabold tracking-tight text-[#181615] sm:text-3xl">
@@ -345,7 +332,7 @@ export const HomePage: React.FC = () => {
                   Novidades de {activeDepartment?.name} a chegar em breve
                 </p>
                 <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#57534E] sm:text-sm">
-                  Esta categoria encontra-se preparada na nova arquitetura da loja para integrar os próximos produtos do catálogo Nívora-PT.
+                  Novos artigos desta secção chegam brevemente. Explore entretanto os produtos disponíveis.
                 </p>
                 <div className="mt-5 flex flex-wrap justify-center gap-3">
                   <button
@@ -374,56 +361,48 @@ export const HomePage: React.FC = () => {
       {/* Trust Block: Pagamento na entrega, MB WAY ou Multibanco */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-18">
         <Reveal>
-          <div className="rounded-3xl border border-[#E6DED8] border-t-4 border-t-[#D5BDAF] bg-white p-6 sm:p-10">
-            <div className="max-w-2xl">
-              <span className="inline-flex items-center rounded-full border border-[#DECBC0] bg-[#F3EBE6] px-3 py-1 text-xs font-bold tracking-wider text-[#181615] uppercase">
-                Confiança de compra em Portugal
-              </span>
-              <h2 className="font-display mt-3 text-2xl font-extrabold text-[#181615] sm:text-3xl">
-                Pagamento na entrega, MB WAY ou Multibanco
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-[#57534E]">
-                Adaptamos o checkout aos hábitos reais dos compradores em Portugal para eliminar barreiras de confiança na primeira compra.
+          <div className="max-w-2xl">
+            <span className="text-[11px] font-semibold tracking-[0.14em] text-[#6E5040] uppercase">
+              Confiança de compra em Portugal
+            </span>
+            <h2 className="font-display mt-2 text-2xl font-extrabold text-[#181615] sm:text-3xl">
+              Pagamento na entrega, MB WAY ou Multibanco
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-[#57534E]">
+              Adaptamos o checkout aos hábitos reais dos compradores em Portugal para eliminar barreiras de confiança na primeira compra.
+            </p>
+          </div>
+
+          <div className="mt-8 grid gap-8 border-y border-[#E6DED8] py-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-[#E6DED8]">
+            <article className="md:pr-8">
+              <Truck className="h-5 w-5 text-[#6E5040]" aria-hidden="true" />
+              <h3 className="font-display mt-4 text-base font-bold text-[#181615]">
+                Pagamento na entrega (à cobrança)
+              </h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#57534E] sm:text-sm">
+                Receba a encomenda em casa ou no trabalho em 48–72 h úteis e pague apenas ao estafeta no momento da entrega.
               </p>
-            </div>
+            </article>
 
-            <div className="mt-8 grid gap-4 md:grid-cols-3">
-              <article className="rounded-2xl border border-[#E6DED8] bg-[#FAF8F6] p-5">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#DECBC0] bg-[#F3EBE6] text-[#181615]">
-                  <Truck className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <h3 className="font-display mt-4 text-base font-bold text-[#181615]">
-                  Pagamento na entrega (à cobrança)
-                </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#57534E] sm:text-sm">
-                  Receba a encomenda em casa ou no trabalho em 48–72 h úteis e pague apenas ao estafeta no momento da entrega.
-                </p>
-              </article>
+            <article className="md:px-8">
+              <Smartphone className="h-5 w-5 text-[#6E5040]" aria-hidden="true" />
+              <h3 className="font-display mt-4 text-base font-bold text-[#181615]">
+                MB WAY instantâneo
+              </h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#57534E] sm:text-sm">
+                Introduza o número de telemóvel português e autorize na sua aplicação em segundos, sem partilhar dados do cartão.
+              </p>
+            </article>
 
-              <article className="rounded-2xl border border-[#E6DED8] bg-[#FAF8F6] p-5">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#DECBC0] bg-[#F3EBE6] text-[#181615]">
-                  <Smartphone className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <h3 className="font-display mt-4 text-base font-bold text-[#181615]">
-                  MB WAY instantâneo
-                </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#57534E] sm:text-sm">
-                  Introduza o número de telemóvel português e autorize na sua aplicação em segundos, sem partilhar dados do cartão.
-                </p>
-              </article>
-
-              <article className="rounded-2xl border border-[#E6DED8] bg-[#FAF8F6] p-5">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#DECBC0] bg-[#F3EBE6] text-[#181615]">
-                  <CreditCard className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <h3 className="font-display mt-4 text-base font-bold text-[#181615]">
-                  Multibanco e Cartão
-                </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#57534E] sm:text-sm">
-                  Referência Multibanco ou pagamento por cartão com proteção de 30 dias para experimentar sem risco.
-                </p>
-              </article>
-            </div>
+            <article className="md:pl-8">
+              <CreditCard className="h-5 w-5 text-[#6E5040]" aria-hidden="true" />
+              <h3 className="font-display mt-4 text-base font-bold text-[#181615]">
+                Multibanco e Cartão
+              </h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#57534E] sm:text-sm">
+                Referência Multibanco ou pagamento por cartão com proteção de 30 dias para experimentar sem risco.
+              </p>
+            </article>
           </div>
         </Reveal>
       </section>
@@ -434,7 +413,7 @@ export const HomePage: React.FC = () => {
           <Reveal>
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
-                <span className="text-xs font-bold tracking-wider text-[#6E5040] uppercase">
+                <span className="text-[11px] font-semibold tracking-[0.14em] text-[#6E5040] uppercase">
                   Clientes satisfeitos
                 </span>
                 <h2 className="font-display mt-1.5 text-2xl font-extrabold text-[#181615] sm:text-3xl">
@@ -490,10 +469,10 @@ export const HomePage: React.FC = () => {
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <div className="text-center">
-              <span className="inline-flex items-center rounded-full border border-[#DECBC0] bg-[#F3EBE6] px-3 py-1 text-xs font-bold tracking-wider text-[#181615] uppercase">
+              <span className="text-[11px] font-semibold tracking-[0.14em] text-[#6E5040] uppercase">
                 Apoio ao cliente
               </span>
-              <h2 className="font-display mt-3 text-2xl font-extrabold text-[#181615] sm:text-3xl">
+              <h2 className="font-display mt-2 text-2xl font-extrabold text-[#181615] sm:text-3xl">
                 Perguntas frequentes
               </h2>
               <p className="mt-2 text-sm text-[#57534E]">

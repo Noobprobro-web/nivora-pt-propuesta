@@ -439,7 +439,7 @@ export const Header: React.FC = () => {
                   onClick={() => setMobileMenuOpen((prev) => !prev)}
                   aria-expanded={mobileMenuOpen}
                   aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
-                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[#E6DED8] bg-white text-[#181615] hover:border-[#DECBC0] hover:bg-[#F3EBE6]/60 lg:hidden"
+                  className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-[#E6DED8] bg-white text-[#181615] hover:border-[#DECBC0] hover:bg-[#F3EBE6]/60 lg:hidden"
                 >
                   {mobileMenuOpen ? (
                     <X className="h-4 w-4" aria-hidden="true" />

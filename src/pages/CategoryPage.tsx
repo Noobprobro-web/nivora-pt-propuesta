@@ -47,7 +47,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
           <div className="rounded-3xl border border-[#E6DED8] border-t-4 border-t-[#D5BDAF] bg-white p-6 sm:p-8">
             <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DECBC0] bg-[#F3EBE6] px-3 py-1 text-xs font-bold text-[#181615] tabular-nums">
+                <span className="block text-[11px] font-semibold tracking-[0.14em] text-[#6E5040] uppercase tabular-nums">
                   Departamento {department.number}
                 </span>
                 <h1 className="font-display mt-3 text-3xl font-extrabold tracking-tight text-[#181615] sm:text-4xl">
@@ -110,10 +110,10 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
                   <PackageOpen className="h-6 w-6" aria-hidden="true" />
                 </div>
                 <h2 className="font-display mt-4 text-xl font-bold text-[#181615]">
-                  Secção {department.name} preparada para novos artigos
+                  Novidades em {department.name} brevemente
                 </h2>
                 <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-[#57534E]">
-                  Nesta proposta inicial incluímos apenas o catálogo real verificado para não inventar produtos fictícios. Pode explorar agora a landing completa do Gel ByeMold ou regressar à página inicial.
+                  Novos artigos desta secção chegam brevemente. Explore entretanto os produtos disponíveis.
                 </p>
                 <div className="mt-6 flex flex-wrap justify-center gap-3">
                   <button

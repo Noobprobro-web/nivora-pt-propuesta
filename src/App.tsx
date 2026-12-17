@@ -4,7 +4,6 @@ import { CodOrderModal } from './components/CodOrderModal';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { ProductLandingTemplate } from './components/ProductLandingTemplate';
-import { ProposalToolbar } from './components/ProposalToolbar';
 import { CartProvider } from './context/CartContext';
 import { LenisProvider } from './context/LenisContext';
 import { RouterProvider, useRouter } from './context/RouterContext';
@@ -39,7 +38,6 @@ function AppShell() {
       <Header />
       <main className="flex-1">{mainContent}</main>
       <Footer />
-      <ProposalToolbar />
       <CartDrawer onProceedToCheckout={() => setCodModalOpen(true)} />
       <CodOrderModal
         isOpen={codModalOpen}

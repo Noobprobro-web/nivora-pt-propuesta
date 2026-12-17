@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   CreditCard,
   Minus,
@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useCart, type PaymentMethod } from '../context/CartContext';
 import { useRouter } from '../context/RouterContext';
+import { PRODUCTS } from '../data/catalog';
 import { useNativeDialog } from '../hooks/useNativeDialog';
 import { assetUrl, formatEUR } from '../utils/format';
 
@@ -57,30 +58,15 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedToCheckout }) =
   const { navigate } = useRouter();
   const dialogRef = useNativeDialog(isDrawerOpen, closeDrawer);
 
-  const hasPack2 = items.some(
-    (i) => i.id.includes('pack-2') || i.variantKey?.includes('pack-2')
-  );
-  const recommendedOffer = hasPack2
-    ? {
-        id: 'byemold',
-        name: 'Gel ByeMold 100 ml',
-        subtitle: '1 × Unidade extra (100 ml)',
-        variantKey: 'pack-1',
-        price: 29.99,
-        compareAt: 39.99,
-        discountBadge: '-25%',
-        image: '/images/original/byemold/byemold-1.webp',
-      }
-    : {
-        id: 'byemold',
-        name: 'Pack 2 × Gel ByeMold 100 ml',
-        subtitle: 'Leve 2 frascos · Poupa 39,99 €',
-        variantKey: 'pack-2',
-        price: 39.99,
-        compareAt: 79.98,
-        discountBadge: '-50%',
-        image: '/images/original/byemold/byemold-1.webp',
-      };
+  const recommendedProducts = useMemo(() => {
+    const notInCart = PRODUCTS.filter(
+      (product) =>
+        !items.some(
+          (item) => item.id === product.id || item.id.startsWith(`${product.id}-`)
+        )
+    );
+    return notInCart.slice(0, 4);
+  }, [items]);
 
   return (
     <dialog
@@ -96,9 +82,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedToCheckout }) =
             <ShoppingBag className="h-4 w-4" aria-hidden="true" />
           </div>
           <div>
-            <h1 id="cart-drawer-title" className="font-display text-base font-bold text-[#181615]">
+            <h2 id="cart-drawer-title" className="font-display text-base font-bold text-[#181615]">
               O seu carrinho ({totalItems})
-            </h1>
+            </h2>
             <p className="text-xs font-medium text-[#15803D]">
               Envio grátis 48–72 h incluído em Portugal
             </p>
@@ -108,7 +94,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedToCheckout }) =
           type="button"
           onClick={closeDrawer}
           aria-label="Fechar carrinho"
-          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[#E6DED8] text-[#57534E] transition-colors hover:bg-[#F3EBE6] hover:text-[#181615]"
+          className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-[#E6DED8] text-[#57534E] transition-colors hover:bg-[#F3EBE6] hover:text-[#181615]"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -123,17 +109,17 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedToCheckout }) =
               O carrinho está vazio
             </p>
             <p className="mt-1 text-xs leading-relaxed text-[#57534E]">
-              Adicione o Gel ByeMold 100 ml ou explore as nossas categorias com pagamento na entrega ou MB WAY.
+              Explore o catálogo e adicione os seus artigos favoritos com pagamento na entrega ou MB WAY.
             </p>
             <button
               type="button"
               onClick={() => {
                 closeDrawer();
-                navigate('/byemold');
+                navigate('/', 'catalogo');
               }}
-              className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#C4A898] bg-[#D5BDAF] px-4 py-2 text-xs font-bold text-[#181615] hover:bg-[#C4A898]"
+              className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#181615] px-4 py-2.5 text-xs font-bold text-[#FAF8F6] hover:bg-[#2E2A28]"
             >
-              Ver Gel ByeMold 100 ml
+              Explorar catálogo
             </button>
           </div>
         ) : (
@@ -207,57 +193,83 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedToCheckout }) =
         )}
 
         {/* Recommended Products */}
-        <section aria-label="Produtos recomendados" className="rounded-2xl border border-[#DECBC0] bg-[#F2ECE7]/75 p-3.5">
-          <div className="mb-2.5 flex items-center gap-1.5 text-xs font-bold text-[#181615]">
-            <Sparkles className="h-3.5 w-3.5 text-[#6E5040]" aria-hidden="true" />
-            <span>Produtos recomendados</span>
-          </div>
-          <div className="flex items-center gap-3 rounded-xl border border-[#E6DED8] bg-white p-2.5">
-            <img
-              src={assetUrl(recommendedOffer.image)}
-              alt={recommendedOffer.name}
-              className="h-14 w-14 shrink-0 rounded-lg object-cover"
-            />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-bold text-[#181615]">
-                {recommendedOffer.name}
-              </p>
-              <p className="text-[11px] text-[#57534E]">{recommendedOffer.subtitle}</p>
-              <div className="mt-1 flex items-center gap-1.5 tabular-nums">
-                <span className="text-xs font-bold text-[#181615]">
-                  {formatEUR(recommendedOffer.price)}
-                </span>
-                <span className="text-[11px] text-[#78716C] line-through">
-                  {formatEUR(recommendedOffer.compareAt)}
-                </span>
-                <span className="rounded bg-[#ECFDF5] px-1 py-0.5 text-[10px] font-bold text-[#15803D]">
-                  {recommendedOffer.discountBadge}
-                </span>
-              </div>
+        {recommendedProducts.length > 0 && (
+          <section aria-label="Produtos recomendados" className="rounded-2xl border border-[#DECBC0] bg-[#F2ECE7]/75 p-3.5">
+            <div className="mb-2.5 flex items-center gap-1.5 text-xs font-bold text-[#181615]">
+              <Sparkles className="h-3.5 w-3.5 text-[#6E5040]" aria-hidden="true" />
+              <span>Produtos recomendados</span>
             </div>
-            <button
-              type="button"
-              onClick={() =>
-                addItem(
-                  {
-                    id: recommendedOffer.id,
-                    name: recommendedOffer.name,
-                    subtitle: recommendedOffer.subtitle,
-                    variantKey: recommendedOffer.variantKey,
-                    price: recommendedOffer.price,
-                    compareAt: recommendedOffer.compareAt,
-                    image: recommendedOffer.image,
-                  },
-                  1,
-                  false
-                )
-              }
-              className="shrink-0 cursor-pointer rounded-xl border border-[#C4A898] bg-[#D5BDAF] px-3 py-1.5 text-xs font-bold text-[#181615] hover:bg-[#C4A898]"
-            >
-              Adicionar
-            </button>
-          </div>
-        </section>
+            <div className="space-y-2">
+              {recommendedProducts.map((product) => (
+                <div
+                  key={product.id}
+                  className="flex items-center gap-3 rounded-xl border border-[#E6DED8] bg-white p-2.5"
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeDrawer();
+                      navigate(product.route);
+                    }}
+                    className="shrink-0 cursor-pointer"
+                    aria-label={`Ver ${product.shortTitle}`}
+                  >
+                    <img
+                      src={assetUrl(product.image)}
+                      alt={product.shortTitle}
+                      className="h-12 w-12 rounded-lg object-cover"
+                    />
+                  </button>
+                  <div className="min-w-0 flex-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        closeDrawer();
+                        navigate(product.route);
+                      }}
+                      className="block w-full cursor-pointer truncate text-left text-xs font-bold text-[#181615] hover:text-[#6E5040]"
+                    >
+                      {product.shortTitle}
+                    </button>
+                    <p className="truncate text-[11px] text-[#57534E]">{product.category}</p>
+                    <div className="mt-0.5 flex items-center gap-1.5 tabular-nums">
+                      <span className="text-xs font-bold text-[#181615]">
+                        {formatEUR(product.price)}
+                      </span>
+                      <span className="text-[11px] text-[#78716C] line-through">
+                        {formatEUR(product.compareAt)}
+                      </span>
+                      <span className="rounded bg-[#ECFDF5] px-1 py-0.5 text-[10px] font-bold text-[#15803D]">
+                        -{product.discountPercent}%
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      addItem(
+                        {
+                          id: product.id,
+                          name: product.shortTitle,
+                          subtitle: `${product.category} · Envio grátis`,
+                          variantKey: 'pack-1',
+                          price: product.price,
+                          compareAt: product.compareAt,
+                          image: product.image,
+                        },
+                        1,
+                        false
+                      )
+                    }
+                    className="shrink-0 cursor-pointer rounded-xl border border-[#C4A898] bg-[#D5BDAF] px-3 py-1.5 text-xs font-bold text-[#181615] hover:bg-[#C4A898]"
+                  >
+                    Adicionar
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Payment method selector */}
         <section aria-label="Método de pagamento">
