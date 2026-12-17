@@ -1,12 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
+  Banknote,
   CheckCircle2,
   ChevronDown,
   CreditCard,
+  Headphones,
+  type LucideIcon,
   MapPin,
-  Pause,
-  Play,
   ShieldCheck,
   Smartphone,
   Star,
@@ -25,11 +26,18 @@ import {
 } from '../data/catalog';
 import { assetUrl } from '../utils/format';
 
+const MARQUEE_ICONS: Record<string, LucideIcon> = {
+  'tm-1': Truck,
+  'tm-2': Banknote,
+  'tm-3': Smartphone,
+  'tm-4': ShieldCheck,
+  'tm-5': Headphones,
+};
+
 export const HomePage: React.FC = () => {
   const { navigate } = useRouter();
   const { scrollToId } = useLenis();
 
-  const [marqueePaused, setMarqueePaused] = useState(false);
   const [selectedTabSlug, setSelectedTabSlug] = useState<string>('todos');
   const [showAllProducts, setShowAllProducts] = useState(false);
 
@@ -119,62 +127,50 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* Dark Moving Marquee with Hover Pause + Accessible Pause Toggle */}
+      {/* Editorial Moving Marquee with Hover Pause */}
       <section
         aria-label="Vantagens Nívora-PT"
-        className="border-y border-[#2E2926] bg-[#181615] py-3.5 text-white"
+        className="border-y border-[#2E2926] bg-[#181615] py-3 text-white"
       >
-        <div className="mx-auto flex max-w-[1600px] items-center gap-3 px-4">
-          <div
-            data-paused={marqueePaused ? 'true' : 'false'}
-            className="marquee-viewport relative flex-1 overflow-hidden"
-          >
-            <div className="marquee-track items-center gap-10">
-              <div className="flex shrink-0 items-center gap-10 pr-10">
-                {TRUST_MARQUEE_ITEMS.map((item) => (
-                  <span
-                    key={item.id}
-                    className="inline-flex shrink-0 items-center gap-2.5 text-xs font-semibold tracking-wide text-[#FAF8F6] sm:text-sm"
-                  >
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#D5BDAF]" aria-hidden="true" />
-                    <span>{item.label}</span>
-                  </span>
-                ))}
-              </div>
-              <div
-                aria-hidden="true"
-                className="marquee-duplicate flex shrink-0 items-center gap-10 pr-10"
-              >
-                {TRUST_MARQUEE_ITEMS.map((item) => (
-                  <span
-                    key={`${item.id}-dup`}
-                    className="inline-flex shrink-0 items-center gap-2.5 text-xs font-semibold tracking-wide text-[#FAF8F6] sm:text-sm"
-                  >
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#D5BDAF]" />
-                    <span>{item.label}</span>
-                  </span>
-                ))}
-              </div>
+        <div className="marquee-viewport relative overflow-hidden">
+          <div className="marquee-track items-center hover:[animation-play-state:paused]">
+            <div className="flex shrink-0 items-center">
+              {TRUST_MARQUEE_ITEMS.map((item) => {
+                const Icon = MARQUEE_ICONS[item.id] ?? ShieldCheck;
+                return (
+                  <React.Fragment key={item.id}>
+                    <span className="inline-flex shrink-0 items-center gap-2 px-6 text-[11px] font-medium uppercase tracking-[0.14em] text-[#FAF8F6]/90">
+                      <Icon
+                        className="h-3.5 w-3.5 shrink-0 text-[#D5BDAF]"
+                        strokeWidth={1.6}
+                        aria-hidden="true"
+                      />
+                      <span>{item.label}</span>
+                    </span>
+                    <span className="h-3 w-px shrink-0 bg-[#D5BDAF]/30" aria-hidden="true" />
+                  </React.Fragment>
+                );
+              })}
+            </div>
+            <div aria-hidden="true" className="marquee-duplicate flex shrink-0 items-center">
+              {TRUST_MARQUEE_ITEMS.map((item) => {
+                const Icon = MARQUEE_ICONS[item.id] ?? ShieldCheck;
+                return (
+                  <React.Fragment key={`${item.id}-dup`}>
+                    <span className="inline-flex shrink-0 items-center gap-2 px-6 text-[11px] font-medium uppercase tracking-[0.14em] text-[#FAF8F6]/90">
+                      <Icon
+                        className="h-3.5 w-3.5 shrink-0 text-[#D5BDAF]"
+                        strokeWidth={1.6}
+                        aria-hidden="true"
+                      />
+                      <span>{item.label}</span>
+                    </span>
+                    <span className="h-3 w-px shrink-0 bg-[#D5BDAF]/30" aria-hidden="true" />
+                  </React.Fragment>
+                );
+              })}
             </div>
           </div>
-
-          <button
-            type="button"
-            onClick={() => setMarqueePaused((p) => !p)}
-            aria-label={
-              marqueePaused
-                ? 'Retomar animação de vantagens'
-                : 'Pausar animação de vantagens'
-            }
-            aria-pressed={marqueePaused}
-            className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#3B3531] bg-[#24201E] text-[#D5BDAF] transition-colors hover:border-[#D5BDAF] hover:text-white"
-          >
-            {marqueePaused ? (
-              <Play className="h-3.5 w-3.5" aria-hidden="true" />
-            ) : (
-              <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
-          </button>
         </div>
       </section>
 

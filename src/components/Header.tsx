@@ -15,9 +15,15 @@ import { DEPARTMENTS, PRODUCTS } from '../data/catalog';
 import { assetUrl, formatEUR } from '../utils/format';
 
 export const Header: React.FC = () => {
-  const { isLanding, navigate } = useRouter();
+  const { isLanding, navigate, currentPath, route } = useRouter();
   const { totalItems, openDrawer } = useCart();
   const { scrollToId } = useLenis();
+
+  const isCasaActive = currentPath === '/categoria/casa-e-limpeza';
+  const isCuidadosActive = currentPath === '/categoria/cuidados-pessoais';
+  const isTecnologiaActive = currentPath === '/categoria/tecnologia';
+  const isOtherCategoryActive =
+    route.kind === 'category' && !isCasaActive && !isCuidadosActive && !isTecnologiaActive;
 
   const [megaOpen, setMegaOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -118,9 +124,9 @@ export const Header: React.FC = () => {
         30 dias para experimentar
       </div>
 
-      {/* Floating crystal capsule navigation */}
-      <div className="mx-auto max-w-7xl px-3 pt-2.5 sm:px-6 lg:px-8">
-        <div className="relative rounded-2xl border border-[#E6DED8]/90 bg-white/85 px-3.5 py-2.5 shadow-sm backdrop-blur-2xl sm:px-5">
+      {/* Full-width warm crystal navigation attached directly below top bar */}
+      <div className="border-b border-[#E6DED8] bg-[#FAF8F6]/88 backdrop-blur-xl">
+        <div className="relative mx-auto max-w-7xl px-4 py-2.5 sm:px-6 lg:px-8">
           {isLanding ? (
             /* Minimalist distraction-free header for product landings */
             <div className="flex items-center justify-between gap-3">
@@ -151,33 +157,33 @@ export const Header: React.FC = () => {
 
               <nav
                 aria-label="Secções do produto"
-                className="hidden items-center gap-6 text-xs font-semibold text-[#57534E] md:flex"
+                className="hidden items-center gap-6 whitespace-nowrap text-xs font-semibold text-[#57534E] md:flex"
               >
                 <button
                   type="button"
                   onClick={() => scrollToId('lp-beneficios')}
-                  className="cursor-pointer transition-colors hover:text-[#181615]"
+                  className="cursor-pointer whitespace-nowrap border-b-2 border-transparent py-1 transition-colors hover:border-[#DECBC0] hover:text-[#181615]"
                 >
                   Benefícios
                 </button>
                 <button
                   type="button"
                   onClick={() => scrollToId('lp-como-funciona')}
-                  className="cursor-pointer transition-colors hover:text-[#181615]"
+                  className="cursor-pointer whitespace-nowrap border-b-2 border-transparent py-1 transition-colors hover:border-[#DECBC0] hover:text-[#181615]"
                 >
                   Como funciona
                 </button>
                 <button
                   type="button"
                   onClick={() => scrollToId('lp-avaliacoes')}
-                  className="cursor-pointer transition-colors hover:text-[#181615]"
+                  className="cursor-pointer whitespace-nowrap border-b-2 border-transparent py-1 transition-colors hover:border-[#DECBC0] hover:text-[#181615]"
                 >
                   Avaliações
                 </button>
                 <button
                   type="button"
                   onClick={() => scrollToId('lp-faqs')}
-                  className="cursor-pointer transition-colors hover:text-[#181615]"
+                  className="cursor-pointer whitespace-nowrap border-b-2 border-transparent py-1 transition-colors hover:border-[#DECBC0] hover:text-[#181615]"
                 >
                   Perguntas
                 </button>
@@ -215,7 +221,7 @@ export const Header: React.FC = () => {
                   </span>
                 </button>
 
-                <nav aria-label="Navegação principal" className="hidden items-center gap-1 lg:flex">
+                <nav aria-label="Navegação principal" className="hidden items-center gap-5 lg:flex">
                   {/* Categories hover megamenu trigger */}
                   <div
                     className="relative"
@@ -227,10 +233,10 @@ export const Header: React.FC = () => {
                       aria-expanded={megaOpen}
                       aria-controls="nivora-megamenu"
                       onClick={() => setMegaOpen((prev) => !prev)}
-                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
-                        megaOpen
-                          ? 'bg-[#D5BDAF] text-[#181615]'
-                          : 'text-[#181615] hover:bg-[#F3EBE6]'
+                      className={`inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap border-b-2 py-1.5 text-xs font-semibold transition-colors ${
+                        megaOpen || isOtherCategoryActive
+                          ? 'border-[#D5BDAF] text-[#181615]'
+                          : 'border-transparent text-[#57534E] hover:border-[#DECBC0] hover:text-[#181615]'
                       }`}
                     >
                       <span>Categorias</span>
@@ -245,7 +251,7 @@ export const Header: React.FC = () => {
                     {megaOpen && (
                       <div
                         id="nivora-megamenu"
-                        className="absolute top-full left-0 z-50 mt-3 w-[640px] rounded-2xl border border-[#DECBC0] bg-white/[0.98] p-5 shadow-2xl shadow-[#181615]/10 backdrop-blur-xl"
+                        className="absolute top-full left-0 z-50 mt-2.5 w-[640px] rounded-2xl border border-[#DECBC0] bg-white p-5 shadow-2xl shadow-[#181615]/10 before:absolute before:-top-3 before:right-0 before:left-0 before:h-3"
                       >
                         <div className="mb-3 flex items-center justify-between border-b border-[#E6DED8] pb-2.5">
                           <span className="rounded-full bg-[#F3EBE6] px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-[#181615] uppercase">
@@ -288,28 +294,40 @@ export const Header: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => navigate('/categoria/casa-e-limpeza')}
-                    className="cursor-pointer rounded-xl px-3 py-2 text-xs font-semibold text-[#57534E] transition-colors hover:bg-[#F3EBE6] hover:text-[#181615]"
+                    className={`cursor-pointer whitespace-nowrap border-b-2 py-1.5 text-xs font-semibold transition-colors ${
+                      isCasaActive
+                        ? 'border-[#D5BDAF] text-[#181615]'
+                        : 'border-transparent text-[#57534E] hover:border-[#DECBC0] hover:text-[#181615]'
+                    }`}
                   >
                     Casa e Limpeza
                   </button>
                   <button
                     type="button"
                     onClick={() => navigate('/categoria/cuidados-pessoais')}
-                    className="cursor-pointer rounded-xl px-3 py-2 text-xs font-semibold text-[#57534E] transition-colors hover:bg-[#F3EBE6] hover:text-[#181615]"
+                    className={`cursor-pointer whitespace-nowrap border-b-2 py-1.5 text-xs font-semibold transition-colors ${
+                      isCuidadosActive
+                        ? 'border-[#D5BDAF] text-[#181615]'
+                        : 'border-transparent text-[#57534E] hover:border-[#DECBC0] hover:text-[#181615]'
+                    }`}
                   >
                     Cuidados Pessoais
                   </button>
                   <button
                     type="button"
                     onClick={() => navigate('/categoria/tecnologia')}
-                    className="cursor-pointer rounded-xl px-3 py-2 text-xs font-semibold text-[#57534E] transition-colors hover:bg-[#F3EBE6] hover:text-[#181615]"
+                    className={`cursor-pointer whitespace-nowrap border-b-2 py-1.5 text-xs font-semibold transition-colors ${
+                      isTecnologiaActive
+                        ? 'border-[#D5BDAF] text-[#181615]'
+                        : 'border-transparent text-[#57534E] hover:border-[#DECBC0] hover:text-[#181615]'
+                    }`}
                   >
                     Tecnologia
                   </button>
                   <button
                     type="button"
                     onClick={() => navigate('/', 'faqs')}
-                    className="cursor-pointer rounded-xl px-3 py-2 text-xs font-semibold text-[#57534E] transition-colors hover:bg-[#F3EBE6] hover:text-[#181615]"
+                    className="cursor-pointer whitespace-nowrap border-b-2 border-transparent py-1.5 text-xs font-semibold text-[#57534E] transition-colors hover:border-[#DECBC0] hover:text-[#181615]"
                   >
                     Dúvidas?
                   </button>
