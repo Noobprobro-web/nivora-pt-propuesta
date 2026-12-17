@@ -9,7 +9,6 @@ import {
   Play,
   ShieldCheck,
   Smartphone,
-  Sparkles,
   Star,
   Truck,
 } from 'lucide-react';
@@ -68,13 +67,6 @@ export const HomePage: React.FC = () => {
           <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-6 space-y-6">
               <Reveal>
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#DECBC0] bg-[#F3EBE6] px-3.5 py-1.5 text-xs font-bold tracking-wide text-[#181615]">
-                  <Sparkles className="h-3.5 w-3.5 text-[#6E5040]" aria-hidden="true" />
-                  <span>Compra direta em Portugal · Sem complicações</span>
-                </div>
-              </Reveal>
-
-              <Reveal delay={60}>
                 <h1 className="font-display text-4xl font-extrabold tracking-tight text-[#181615] sm:text-5xl lg:text-[3.25rem] lg:leading-[1.08]">
                   Soluções práticas que resolvem o dia a dia em casa
                 </h1>
@@ -83,7 +75,7 @@ export const HomePage: React.FC = () => {
                 </p>
               </Reveal>
 
-              <Reveal delay={120}>
+              <Reveal delay={80}>
                 <div className="flex flex-wrap items-center gap-3">
                   <button
                     type="button"
@@ -92,14 +84,6 @@ export const HomePage: React.FC = () => {
                   >
                     <span>Explorar catálogo</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => navigate('/byemold')}
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-[#DECBC0] bg-white px-5 py-3.5 text-sm font-bold text-[#181615] transition-colors hover:border-[#D5BDAF] hover:bg-[#F3EBE6]/70"
-                  >
-                    <span>Ver ByeMold 100 ml</span>
                   </button>
                 </div>
               </Reveal>
@@ -405,7 +389,7 @@ export const HomePage: React.FC = () => {
 
             <div className="mt-8 grid gap-4 md:grid-cols-3">
               <article className="rounded-2xl border border-[#E6DED8] bg-[#FAF8F6] p-5">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ECFDF5] text-[#15803D]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#DECBC0] bg-[#F3EBE6] text-[#181615]">
                   <Truck className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <h3 className="font-display mt-4 text-base font-bold text-[#181615]">
@@ -417,7 +401,7 @@ export const HomePage: React.FC = () => {
               </article>
 
               <article className="rounded-2xl border border-[#E6DED8] bg-[#FAF8F6] p-5">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#D5BDAF] text-[#181615]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#DECBC0] bg-[#F3EBE6] text-[#181615]">
                   <Smartphone className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <h3 className="font-display mt-4 text-base font-bold text-[#181615]">

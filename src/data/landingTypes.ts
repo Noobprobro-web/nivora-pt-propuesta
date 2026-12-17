@@ -12,19 +12,17 @@ export interface LandingGalleryItem {
   label?: string;
 }
 
-export interface LandingVariantOption {
+export interface ProductVariantOption {
   id: string;
   label: string;
-  colorHex?: string;
-  priceDelta?: number;
-  imageIndex?: number;
+  swatchHex?: string;
 }
 
-export interface LandingVariantGroup {
+export interface ProductVariantGroup {
   id: string;
   label: string;
-  type: 'Color' | 'Tamanho' | 'Modelo';
-  options: LandingVariantOption[];
+  type: 'swatch' | 'pills';
+  options: ProductVariantOption[];
 }
 
 export interface LandingPack {
@@ -102,10 +100,11 @@ export interface ProductLandingConfig {
     highlights: string[];
     guaranteeNote: string;
   };
-  variants?: LandingVariantGroup[];
+  variants?: ProductVariantGroup[];
+  price?: number;
+  compareAt?: number;
+  packsSectionTitle?: string;
   packs?: LandingPack[];
-  basePrice?: number;
-  baseCompareAt?: number;
   storyBlocks: LandingStoryBlock[];
   demoSection: {
     eyebrow: string;

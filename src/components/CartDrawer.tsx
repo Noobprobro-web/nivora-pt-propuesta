@@ -57,7 +57,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedToCheckout }) =
   const { navigate } = useRouter();
   const dialogRef = useNativeDialog(isDrawerOpen, closeDrawer);
 
-  const hasPack2 = items.some((i) => i.id.includes('pack-2'));
+  const hasPack2 = items.some(
+    (i) => i.id.includes('pack-2') || i.variantKey?.includes('pack-2')
+  );
   const recommendedOffer = hasPack2
     ? {
         id: 'byemold',
@@ -151,8 +153,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedToCheckout }) =
                 <div className="flex min-w-0 flex-1 flex-col justify-between">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-[#181615]">{item.name}</p>
-                      <p className="text-xs text-[#57534E]">{item.subtitle}</p>
+                      <p className="line-clamp-2 text-sm font-bold leading-snug text-[#181615]">{item.name}</p>
+                      <p className="mt-0.5 text-xs text-[#57534E]">{item.subtitle}</p>
                     </div>
                     <button
                       type="button"

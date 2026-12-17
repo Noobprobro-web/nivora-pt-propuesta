@@ -11,6 +11,8 @@ import {
 interface CodOrderModalProps {
   isOpen: boolean;
   onClose: () => void;
+  packLabel?: string;
+  priceOverride?: number;
 }
 
 const PAYMENT_METHODS: PaymentMethod[] = [
@@ -19,7 +21,12 @@ const PAYMENT_METHODS: PaymentMethod[] = [
   'Multibanco / Cartão',
 ];
 
-export const CodOrderModal: React.FC<CodOrderModalProps> = ({ isOpen, onClose }) => {
+export const CodOrderModal: React.FC<CodOrderModalProps> = ({
+  isOpen,
+  onClose,
+  packLabel,
+  priceOverride,
+}) => {
   const { items, subtotal, paymentMethod, setPaymentMethod, clearCart } = useCart();
   const dialogRef = useNativeDialog(isOpen, onClose);
 
@@ -34,9 +41,19 @@ export const CodOrderModal: React.FC<CodOrderModalProps> = ({ isOpen, onClose })
     customerName: string;
     method: PaymentMethod;
     total: number;
+    packSummary?: string;
   } | null>(null);
 
   const timeline = getPortugalShippingTimeline();
+
+  const cartSummaryLabel = items
+    .map((item) =>
+      item.quantity > 1 ? `${item.quantity}× ${item.name}` : item.name
+    )
+    .join(', ');
+  const displayPackLabel = packLabel ?? (cartSummaryLabel || undefined);
+  const totalAmount = typeof priceOverride === 'number' ? priceOverride : subtotal;
+  const totalUnits = typeof priceOverride === 'number' ? 1 : items.reduce((sum, i) => sum + i.quantity, 0);
 
   const handleCloseModal = () => {
     setConfirmedOrder(null);
@@ -50,9 +67,12 @@ export const CodOrderModal: React.FC<CodOrderModalProps> = ({ isOpen, onClose })
       orderNumber,
       customerName: fullName.trim() || 'Cliente Nívora-PT',
       method: paymentMethod,
-      total: subtotal,
+      total: totalAmount,
+      packSummary: displayPackLabel,
     });
-    clearCart();
+    if (typeof priceOverride !== 'number') {
+      clearCart();
+    }
   };
 
   return (
@@ -92,6 +112,11 @@ export const CodOrderModal: React.FC<CodOrderModalProps> = ({ isOpen, onClose })
               Obrigado, {confirmedOrder.customerName}!
             </h2>
             <p className="mt-1.5 text-xs leading-relaxed text-[#57534E]">
+              {confirmedOrder.packSummary && (
+                <>
+                  Artigo: <strong className="text-[#181615]">{confirmedOrder.packSummary}</strong> ·{' '}
+                </>
+              )}
               Método selecionado: <strong className="text-[#181615]">{confirmedOrder.method}</strong> · Total:{' '}
               <strong className="text-[#181615] tabular-nums">{formatEUR(confirmedOrder.total)}</strong>
             </p>
@@ -127,15 +152,20 @@ export const CodOrderModal: React.FC<CodOrderModalProps> = ({ isOpen, onClose })
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4 p-6">
           {/* Compact order summary */}
-          <div className="flex items-center justify-between rounded-2xl border border-[#E6DED8] bg-[#FAF8F6] px-4 py-3 text-xs">
-            <div className="flex items-center gap-2 text-[#57534E]">
-              <PackageCheck className="h-4 w-4 text-[#6E5040]" aria-hidden="true" />
-              <span>
-                {items.reduce((sum, i) => sum + i.quantity, 0)} artigo(s) · Envio grátis PT
-              </span>
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E6DED8] bg-[#FAF8F6] px-4 py-3 text-xs">
+            <div className="flex min-w-0 items-center gap-2 text-[#57534E]">
+              <PackageCheck className="h-4 w-4 shrink-0 text-[#6E5040]" aria-hidden="true" />
+              <div className="min-w-0">
+                {displayPackLabel && (
+                  <p className="truncate font-bold text-[#181615]">{displayPackLabel}</p>
+                )}
+                <p>
+                  {totalUnits} artigo(s) · Envio grátis PT
+                </p>
+              </div>
             </div>
-            <span className="text-sm font-bold text-[#181615] tabular-nums">
-              {formatEUR(subtotal)}
+            <span className="shrink-0 text-sm font-bold text-[#181615] tabular-nums">
+              {formatEUR(totalAmount)}
             </span>
           </div>
 

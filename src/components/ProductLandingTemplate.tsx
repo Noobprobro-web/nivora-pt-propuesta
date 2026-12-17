@@ -13,12 +13,17 @@ import {
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useRouter } from '../context/RouterContext';
-import type { ProductLandingConfig } from '../data/landingTypes';
+import type {
+  ProductLandingConfig,
+  ProductVariantGroup,
+  ProductVariantOption,
+} from '../data/landingTypes';
 import {
   assetUrl,
   formatEUR,
   getPortugalShippingTimeline,
 } from '../utils/format';
+import { CodOrderModal } from './CodOrderModal';
 import { Reveal } from './Reveal';
 
 interface ProductLandingTemplateProps {
@@ -40,11 +45,39 @@ function renderBoldText(text: string): React.ReactNode[] {
   });
 }
 
+function getInitialVariants(variants?: ProductVariantGroup[]): Record<string, string> {
+  if (!variants || variants.length === 0) return {};
+  const initial: Record<string, string> = {};
+  for (const group of variants) {
+    if (group.options.length > 0) {
+      initial[group.id] = group.options[0].id;
+    }
+  }
+  return initial;
+}
+
+function formatVariantSummaryPart(
+  group: ProductVariantGroup,
+  option: ProductVariantOption
+): string {
+  const lowerLabel = group.label.toLowerCase();
+  if (
+    (lowerLabel === 'tamanho' || lowerLabel === 'talla') &&
+    !option.label.toLowerCase().includes(lowerLabel)
+  ) {
+    return `${group.label} ${option.label}`;
+  }
+  return option.label;
+}
+
 export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
   config,
 }) => {
   const { addItem } = useCart();
   const { navigate } = useRouter();
+
+  const packs = config.packs ?? [];
+  const hasPacks = packs.length > 0;
 
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [selectedPackId, setSelectedPackId] = useState<string>(() => {
@@ -53,17 +86,10 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
     return popular ? popular.id : config.packs[0].id;
   });
 
-  const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>(() => {
-    const initial: Record<string, string> = {};
-    if (config.variants) {
-      for (const group of config.variants) {
-        if (group.options[0]) {
-          initial[group.id] = group.options[0].id;
-        }
-      }
-    }
-    return initial;
-  });
+  const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>(() =>
+    getInitialVariants(config.variants)
+  );
+  const [codModalOpen, setCodModalOpen] = useState(false);
 
   const [activeDemoIdx, setActiveDemoIdx] = useState(0);
   const [showStickyBar, setShowStickyBar] = useState(false);
@@ -72,7 +98,11 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
   useEffect(() => {
     setActiveImageIdx(0);
     setActiveDemoIdx(0);
-  }, [config.slug]);
+    const nextPacks = config.packs ?? [];
+    const popular = nextPacks.find((p) => p.isPopular);
+    setSelectedPackId(popular ? popular.id : nextPacks[0]?.id ?? '');
+    setSelectedVariants(getInitialVariants(config.variants));
+  }, [config]);
 
   useEffect(() => {
     const ctaEl = heroCtaRef.current;
@@ -114,52 +144,56 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
   }, [config.slug]);
 
   const activePack = useMemo(() => {
-    if (!config.packs || config.packs.length === 0) return null;
-    return config.packs.find((p) => p.id === selectedPackId) ?? config.packs[0];
-  }, [config.packs, selectedPackId]);
+    if (!hasPacks) return null;
+    return packs.find((p) => p.id === selectedPackId) ?? packs[0];
+  }, [hasPacks, packs, selectedPackId]);
 
-  const activePrice = useMemo(() => {
-    const base = activePack ? activePack.price : config.basePrice ?? 29.99;
-    let delta = 0;
-    if (config.variants) {
-      for (const group of config.variants) {
-        const chosen = group.options.find((o) => o.id === selectedVariants[group.id]);
-        if (chosen?.priceDelta) {
-          delta += chosen.priceDelta;
-        }
-      }
-    }
-    return base + delta;
-  }, [activePack, config.basePrice, config.variants, selectedVariants]);
+  const activePrice = hasPacks && activePack ? activePack.price : (config.price ?? 0);
+  const activeCompareAt =
+    hasPacks && activePack ? activePack.compareAt : (config.compareAt ?? activePrice);
+  const directSavings = Math.max(0, activeCompareAt - activePrice);
+  const directDiscountPct =
+    activeCompareAt > activePrice
+      ? Math.round((directSavings / activeCompareAt) * 100)
+      : 0;
 
-  const activeCompareAt = activePack ? activePack.compareAt : config.baseCompareAt ?? 39.99;
+  const resolvedVariants = useMemo(() => {
+    if (!config.variants || config.variants.length === 0) return [];
+    return config.variants
+      .map((group) => {
+        const selectedId = selectedVariants[group.id];
+        const option = group.options.find((opt) => opt.id === selectedId) ?? group.options[0];
+        if (!option) return null;
+        return { group, option };
+      })
+      .filter(
+        (entry): entry is { group: ProductVariantGroup; option: ProductVariantOption } =>
+          entry !== null
+      );
+  }, [config.variants, selectedVariants]);
 
-  const variantSubtitle = useMemo(() => {
-    const parts: string[] = [];
-    if (activePack) {
-      parts.push(activePack.title);
+  const variantSummary = useMemo(() => {
+    const parts = resolvedVariants.map(({ group, option }) =>
+      formatVariantSummaryPart(group, option)
+    );
+    if (hasPacks && activePack) {
+      return parts.length > 0
+        ? `${parts.join(' · ')} · ${activePack.title}`
+        : activePack.title;
     }
-    if (config.variants) {
-      for (const group of config.variants) {
-        const chosen = group.options.find((o) => o.id === selectedVariants[group.id]);
-        if (chosen) {
-          parts.push(`${group.label}: ${chosen.label}`);
-        }
-      }
-    }
-    return parts.join(' · ') || config.shortName;
-  }, [activePack, config.shortName, config.variants, selectedVariants]);
+    return parts.length > 0
+      ? `${parts.join(' · ')} · ${config.shortName}`
+      : config.shortName;
+  }, [resolvedVariants, hasPacks, activePack, config.shortName]);
 
   const variantKey = useMemo(() => {
     const parts: string[] = [];
-    if (activePack) parts.push(activePack.id);
-    if (config.variants) {
-      for (const group of config.variants) {
-        if (selectedVariants[group.id]) parts.push(selectedVariants[group.id]);
-      }
+    if (hasPacks && activePack) parts.push(activePack.id);
+    for (const { option } of resolvedVariants) {
+      parts.push(option.id);
     }
-    return parts.join('-') || 'default';
-  }, [activePack, config.variants, selectedVariants]);
+    return parts.join('-') || undefined;
+  }, [hasPacks, activePack, resolvedVariants]);
 
   const timeline = getPortugalShippingTimeline();
 
@@ -167,8 +201,11 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
     addItem(
       {
         id: config.slug,
-        name: config.shortName,
-        subtitle: variantSubtitle,
+        name: variantSummary,
+        subtitle:
+          hasPacks && activePack
+            ? `${activePack.units === 1 ? '1 unidade' : `${activePack.units} unidades`} · Envio grátis`
+            : '1 unidade · Envio grátis',
         variantKey,
         price: activePrice,
         compareAt: activeCompareAt,
@@ -301,60 +338,134 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
               ))}
             </ul>
 
-            {/* Optional Variants (Color, Tamanho, Modelo) */}
-            {config.variants && config.variants.length > 0 && (
-              <div className="space-y-3">
-                {config.variants.map((group) => (
-                  <div key={group.id}>
-                    <span className="mb-1.5 block text-xs font-bold tracking-wide text-[#0F172A] uppercase">
-                      {group.label}
+            {/* Direct Price Block (when product has no packs) */}
+            {!hasPacks && (
+              <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#E2E8F0] bg-[#F9FBFA] px-4 py-3.5">
+                <div className="flex items-baseline gap-2.5">
+                  <span className="tabular-nums text-3xl font-extrabold text-[#0F172A]">
+                    {formatEUR(activePrice)}
+                  </span>
+                  {activeCompareAt > activePrice && (
+                    <span className="tabular-nums text-base text-[#64748B] line-through">
+                      {formatEUR(activeCompareAt)}
                     </span>
-                    <div className="flex flex-wrap gap-2">
-                      {group.options.map((opt) => {
-                        const active = selectedVariants[group.id] === opt.id;
-                        return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => {
-                              setSelectedVariants((prev) => ({
-                                ...prev,
-                                [group.id]: opt.id,
-                              }));
-                              if (typeof opt.imageIndex === 'number') {
-                                setActiveImageIdx(opt.imageIndex);
-                              }
-                            }}
-                            className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all ${
-                              active
-                                ? 'border-[var(--lp-accent)] bg-[var(--lp-accent-soft)] text-[var(--lp-accent)]'
-                                : 'border-[#E2E8F0] bg-white text-[#475569] hover:border-[#CBD5E1]'
-                            }`}
-                          >
-                            {opt.colorHex && (
-                              <span
-                                className="h-3.5 w-3.5 rounded-full border border-black/15"
-                                style={{ backgroundColor: opt.colorHex }}
-                              />
-                            )}
-                            <span>{opt.label}</span>
-                          </button>
-                        );
-                      })}
+                  )}
+                </div>
+                {directSavings > 0 && (
+                  <span className="tabular-nums inline-flex items-center rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-xs font-bold text-[#15803D]">
+                    -{directDiscountPct}% · Poupa {formatEUR(directSavings)}
+                  </span>
+                )}
+              </div>
+            )}
+
+            {/* Multi-Attribute Product Variants */}
+            {config.variants && config.variants.length > 0 && (
+              <div className="space-y-4">
+                {config.variants.map((group) => {
+                  const activeId = selectedVariants[group.id] ?? group.options[0]?.id;
+                  const activeOption =
+                    group.options.find((opt) => opt.id === activeId) ?? group.options[0];
+
+                  return (
+                    <div key={group.id}>
+                      <p className="text-xs font-bold text-[#475569]">
+                        <span className="tracking-wider uppercase">{group.label}:</span>{' '}
+                        <span className="font-extrabold text-[#0F172A]">
+                          {activeOption?.label}
+                        </span>
+                      </p>
+
+                      {group.type === 'swatch' ? (
+                        <div
+                          role="radiogroup"
+                          aria-label={group.label}
+                          className="mt-2 flex flex-wrap items-center gap-2.5"
+                        >
+                          {group.options.map((option) => {
+                            const selected = option.id === activeOption?.id;
+                            return (
+                              <button
+                                key={option.id}
+                                type="button"
+                                role="radio"
+                                aria-checked={selected}
+                                aria-label={`${group.label}: ${option.label}`}
+                                title={option.label}
+                                onClick={() =>
+                                  setSelectedVariants((prev) => ({
+                                    ...prev,
+                                    [group.id]: option.id,
+                                  }))
+                                }
+                                style={{
+                                  backgroundColor: option.swatchHex ?? '#0F172A',
+                                  boxShadow: selected
+                                    ? '0 0 0 2px #FFFFFF, 0 0 0 4px var(--lp-accent)'
+                                    : 'inset 0 0 0 1px rgba(15, 23, 42, 0.16)',
+                                }}
+                                className="h-8 w-8 cursor-pointer rounded-full transition-transform duration-150 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F172A]"
+                              >
+                                <span className="sr-only">{option.label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <div
+                          role="radiogroup"
+                          aria-label={group.label}
+                          className="mt-2 flex flex-wrap items-center gap-2"
+                        >
+                          {group.options.map((option) => {
+                            const selected = option.id === activeOption?.id;
+                            return (
+                              <button
+                                key={option.id}
+                                type="button"
+                                role="radio"
+                                aria-checked={selected}
+                                onClick={() =>
+                                  setSelectedVariants((prev) => ({
+                                    ...prev,
+                                    [group.id]: option.id,
+                                  }))
+                                }
+                                style={
+                                  selected
+                                    ? {
+                                        borderColor: 'var(--lp-accent)',
+                                        backgroundColor: 'var(--lp-accent)',
+                                        color: '#FFFFFF',
+                                      }
+                                    : undefined
+                                }
+                                className={`tabular-nums inline-flex h-10 min-w-[44px] cursor-pointer items-center justify-center rounded-lg border px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F172A] ${
+                                  selected
+                                    ? ''
+                                    : 'border-[#E2E8F0] bg-white text-[#0F172A] hover:border-[#CBD5E1]'
+                                }`}
+                              >
+                                {option.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
 
             {/* Optional Packs */}
-            {config.packs && config.packs.length > 0 && (
+            {hasPacks && (
               <div className="space-y-2.5">
                 <span className="block text-xs font-bold tracking-wide text-[#0F172A] uppercase">
-                  Escolha a sua opção
+                  {config.packsSectionTitle ?? 'Escolha a sua opção'}
                 </span>
                 <div className="space-y-2.5">
-                  {config.packs.map((pack) => {
+                  {packs.map((pack) => {
                     const selected = pack.id === activePack?.id;
                     return (
                       <button
@@ -431,7 +542,7 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
             )}
 
             {/* Primary CTA */}
-            <div ref={heroCtaRef} className="space-y-3 pt-1">
+            <div ref={heroCtaRef} className="space-y-2.5 pt-1">
               <button
                 type="button"
                 onClick={handleAddToCart}
@@ -442,6 +553,15 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
                 <span>
                   Encomendar agora — {formatEUR(activePrice)}
                 </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setCodModalOpen(true)}
+                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[#CBD5E1] bg-white px-6 py-3.5 text-sm font-bold text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
+              >
+                <Truck className="h-4 w-4" aria-hidden="true" />
+                <span>Encomenda rápida · Pagamento na entrega</span>
               </button>
 
               <p className="text-center text-xs font-medium text-[#475569]">
@@ -821,13 +941,15 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="truncate text-xs font-bold text-[#0F172A]">
-                {activePack ? activePack.title : config.shortName}
+                {variantSummary}
               </p>
               <p className="text-xs font-extrabold text-[#0F172A] tabular-nums">
                 {formatEUR(activePrice)}{' '}
-                <span className="font-normal text-[#64748B] line-through">
-                  {formatEUR(activeCompareAt)}
-                </span>
+                {activeCompareAt > activePrice && (
+                  <span className="font-normal text-[#64748B] line-through">
+                    {formatEUR(activeCompareAt)}
+                  </span>
+                )}
               </p>
             </div>
             <button
@@ -842,6 +964,13 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
           </div>
         </div>
       )}
+
+      <CodOrderModal
+        isOpen={codModalOpen}
+        onClose={() => setCodModalOpen(false)}
+        packLabel={variantSummary}
+        priceOverride={activePrice}
+      />
     </div>
   );
 };
