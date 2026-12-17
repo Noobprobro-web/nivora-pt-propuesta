@@ -23,37 +23,37 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
   }
 
   return (
-    <div className="bg-[#F9FBFA] text-[#0F172A]">
+    <div className="bg-[#FAF8F6] text-[#181615]">
       <section className="mx-auto max-w-7xl px-4 pt-6 pb-16 sm:px-6 lg:px-8 lg:pt-10">
         {/* Breadcrumb */}
         <nav
           aria-label="Caminho de navegação"
-          className="mb-5 flex flex-wrap items-center gap-2 text-xs text-[#64748B]"
+          className="mb-5 flex flex-wrap items-center gap-2 text-xs text-[#78716C]"
         >
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="cursor-pointer hover:text-[#0F172A]"
+            className="cursor-pointer hover:text-[#181615]"
           >
             Início
           </button>
           <span aria-hidden="true">/</span>
           <span>Categorias</span>
           <span aria-hidden="true">/</span>
-          <span className="font-semibold text-[#0F172A]">{department.name}</span>
+          <span className="font-semibold text-[#181615]">{department.name}</span>
         </nav>
 
         <Reveal>
-          <div className="rounded-3xl border border-[#E2E8F0] bg-white p-6 sm:p-8">
+          <div className="rounded-3xl border border-[#E6DED8] border-t-4 border-t-[#D5BDAF] bg-white p-6 sm:p-8">
             <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#CCFBF1] px-3 py-1 text-xs font-bold text-[#0F766E] tabular-nums">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DECBC0] bg-[#F3EBE6] px-3 py-1 text-xs font-bold text-[#181615] tabular-nums">
                   Departamento {department.number}
                 </span>
-                <h1 className="font-display mt-3 text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-4xl">
+                <h1 className="font-display mt-3 text-3xl font-extrabold tracking-tight text-[#181615] sm:text-4xl">
                   {department.name}
                 </h1>
-                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#475569] sm:text-base">
+                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#57534E] sm:text-base">
                   {department.description}
                 </p>
               </div>
@@ -61,7 +61,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
               <button
                 type="button"
                 onClick={() => navigate('/')}
-                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 self-start rounded-xl border border-[#E2E8F0] bg-[#F9FBFA] px-3.5 py-2 text-xs font-semibold text-[#475569] hover:border-[#0F766E] hover:text-[#0F766E]"
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 self-start rounded-xl border border-[#E6DED8] bg-[#FAF8F6] px-3.5 py-2 text-xs font-semibold text-[#57534E] hover:border-[#D5BDAF] hover:bg-[#F3EBE6] hover:text-[#181615]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Voltar à loja</span>
@@ -71,7 +71,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
             {/* Quick pills for all 10 categories */}
             <div
               aria-label="Navegação rápida entre categorias"
-              className="no-scrollbar mt-6 flex gap-2 overflow-x-auto border-t border-[#E2E8F0] pt-5 pb-1"
+              className="no-scrollbar mt-6 flex gap-2 overflow-x-auto border-t border-[#E6DED8] pt-5 pb-1"
             >
               {DEPARTMENTS.map((dept) => {
                 const active = dept.slug === slug;
@@ -83,8 +83,8 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
                     aria-current={active ? 'page' : undefined}
                     className={`shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                       active
-                        ? 'border-[#0F766E] bg-[#0F766E] text-white'
-                        : 'border-[#E2E8F0] bg-[#F9FBFA] text-[#475569] hover:border-[#CBD5E1] hover:text-[#0F172A]'
+                        ? 'border-[#C4A898] bg-[#D5BDAF] font-bold text-[#181615]'
+                        : 'border-[#E6DED8] bg-[#FAF8F6] text-[#57534E] hover:border-[#DECBC0] hover:bg-[#F3EBE6]/60 hover:text-[#181615]'
                     }`}
                   >
                     {dept.name}
@@ -105,21 +105,21 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
             </div>
           ) : (
             <Reveal delay={60}>
-              <div className="rounded-3xl border border-dashed border-[#CBD5E1] bg-white p-10 text-center">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EFF4F2] text-[#0F766E]">
+              <div className="rounded-3xl border border-dashed border-[#DECBC0] bg-white p-10 text-center">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#DECBC0] bg-[#F3EBE6] text-[#181615]">
                   <PackageOpen className="h-6 w-6" aria-hidden="true" />
                 </div>
-                <h2 className="font-display mt-4 text-xl font-bold text-[#0F172A]">
+                <h2 className="font-display mt-4 text-xl font-bold text-[#181615]">
                   Secção {department.name} preparada para novos artigos
                 </h2>
-                <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-[#475569]">
+                <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-[#57534E]">
                   Nesta proposta inicial incluímos apenas o catálogo real verificado para não inventar produtos fictícios. Pode explorar agora a landing completa do Gel ByeMold ou regressar à página inicial.
                 </p>
                 <div className="mt-6 flex flex-wrap justify-center gap-3">
                   <button
                     type="button"
                     onClick={() => navigate('/byemold')}
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#0F766E] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#115E59]"
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#C4A898] bg-[#D5BDAF] px-5 py-2.5 text-xs font-bold text-[#181615] hover:bg-[#C4A898]"
                   >
                     <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Ver Gel ByeMold 100 ml</span>
@@ -127,7 +127,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
                   <button
                     type="button"
                     onClick={() => navigate('/')}
-                    className="cursor-pointer rounded-xl border border-[#CBD5E1] bg-[#F9FBFA] px-5 py-2.5 text-xs font-bold text-[#0F172A] hover:border-[#0F766E]"
+                    className="cursor-pointer rounded-xl border border-[#DECBC0] bg-[#FAF8F6] px-5 py-2.5 text-xs font-bold text-[#181615] hover:border-[#D5BDAF] hover:bg-[#F3EBE6]"
                   >
                     Explorar todas as categorias
                   </button>

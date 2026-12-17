@@ -16,7 +16,7 @@ export const Footer: React.FC = () => {
   return (
     <footer
       id="site-footer"
-      className="border-t border-slate-800 bg-[#0F172A] text-slate-300"
+      className="border-t border-[#2E2926] bg-[#181615] text-[#E6DED8]"
     >
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
@@ -30,20 +30,20 @@ export const Footer: React.FC = () => {
               <span className="font-display text-xl font-extrabold tracking-tight text-white">
                 NÍVORA
               </span>
-              <span className="rounded-md bg-[#0F766E] px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-white">
+              <span className="rounded-md bg-[#D5BDAF] px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-[#181615]">
                 .PT
               </span>
             </button>
-            <p className="text-xs leading-relaxed text-slate-400">
+            <p className="text-xs leading-relaxed text-[#B8AFA9]">
               Loja online portuguesa focada em soluções práticas para a casa, jardim e bem-estar diário, com entrega rápida e opções de pagamento locais.
             </p>
-            <div className="space-y-2 pt-1 text-xs text-slate-300">
+            <div className="space-y-2 pt-1 text-xs text-[#E6DED8]">
               <div className="flex items-center gap-2">
-                <Truck className="h-4 w-4 text-[#14B8A6]" aria-hidden="true" />
+                <Truck className="h-4 w-4 text-[#D5BDAF]" aria-hidden="true" />
                 <span>Envio grátis em Portugal (48–72 h úteis)</span>
               </div>
               <div className="flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-[#14B8A6]" aria-hidden="true" />
+                <ShieldCheck className="h-4 w-4 text-[#D5BDAF]" aria-hidden="true" />
                 <span>Pagamento na entrega, MB WAY e Multibanco</span>
               </div>
             </div>
@@ -60,7 +60,7 @@ export const Footer: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => navigate(`/categoria/${dept.slug}`)}
-                    className="cursor-pointer text-slate-400 transition-colors hover:text-white"
+                    className="cursor-pointer text-[#B8AFA9] transition-colors hover:text-white"
                   >
                     {dept.name}
                   </button>
@@ -80,7 +80,7 @@ export const Footer: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => navigate(`/categoria/${dept.slug}`)}
-                    className="cursor-pointer text-slate-400 transition-colors hover:text-white"
+                    className="cursor-pointer text-[#B8AFA9] transition-colors hover:text-white"
                   >
                     {dept.name}
                   </button>
@@ -96,21 +96,21 @@ export const Footer: React.FC = () => {
             </h2>
             <ul className="mt-4 space-y-2.5 text-xs">
               {LEGAL_PLACEHOLDERS.map((label) => (
-                <li key={label} className="flex items-center justify-between gap-2 text-slate-400">
+                <li key={label} className="flex items-center justify-between gap-2 text-[#B8AFA9]">
                   <span className="inline-flex items-center gap-1.5">
                     {label === 'Livro de Reclamações' && (
-                      <ExternalLink className="h-3 w-3 text-[#14B8A6]" aria-hidden="true" />
+                      <ExternalLink className="h-3 w-3 text-[#D5BDAF]" aria-hidden="true" />
                     )}
                     {label}
                   </span>
-                  <span className="rounded-full border border-slate-700 bg-slate-800/80 px-2 py-0.5 text-[10px] font-medium text-slate-300">
+                  <span className="rounded-full border border-[#3B3531] bg-[#24201E] px-2 py-0.5 text-[10px] font-medium text-[#E6DED8]">
                     Próxima fase
                   </span>
                 </li>
               ))}
             </ul>
-            <div className="mt-5 rounded-xl border border-slate-800 bg-slate-900/80 p-3 text-[11px] leading-relaxed text-slate-400">
-              <p className="font-semibold text-slate-200">
+            <div className="mt-5 rounded-xl border border-[#2E2926] bg-[#221F1D] p-3 text-[11px] leading-relaxed text-[#B8AFA9]">
+              <p className="font-semibold text-[#FAF8F6]">
                 Nívora-PT Comércio Digital (Dados Demo)
               </p>
               <p>NIPC: 500 000 000 · Lisboa, Portugal</p>
@@ -118,7 +118,7 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-slate-800 pt-6 text-[11px] text-slate-400 sm:flex-row sm:items-center">
+        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-[#2E2926] pt-6 text-[11px] text-[#B8AFA9] sm:flex-row sm:items-center">
           <p>
             © {new Date().getFullYear()} Nívora-PT · Proposta interativa concebida por{' '}
             <strong className="text-white">Joha IA Studio</strong>.
@@ -127,7 +127,7 @@ export const Footer: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/byemold')}
-              className="cursor-pointer font-semibold text-[#14B8A6] hover:underline"
+              className="cursor-pointer font-semibold text-[#D5BDAF] hover:underline"
             >
               Ver Landing ByeMold
             </button>
