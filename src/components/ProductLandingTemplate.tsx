@@ -1,0 +1,847 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  Clock,
+  MapPin,
+  PackageCheck,
+  ShieldCheck,
+  ShoppingBag,
+  Star,
+  Truck,
+} from 'lucide-react';
+import { useCart } from '../context/CartContext';
+import { useRouter } from '../context/RouterContext';
+import type { ProductLandingConfig } from '../data/landingTypes';
+import {
+  assetUrl,
+  formatEUR,
+  getPortugalShippingTimeline,
+} from '../utils/format';
+import { Reveal } from './Reveal';
+
+interface ProductLandingTemplateProps {
+  config: ProductLandingConfig;
+}
+
+function renderBoldText(text: string): React.ReactNode[] {
+  const parts = text.split(/(<strong>.*?<\/strong>)/g);
+  return parts.map((part, idx) => {
+    const match = part.match(/^<strong>(.*)<\/strong>$/);
+    if (match) {
+      return (
+        <strong key={idx} className="font-semibold text-[#0F172A]">
+          {match[1]}
+        </strong>
+      );
+    }
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
+}
+
+export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
+  config,
+}) => {
+  const { addItem } = useCart();
+  const { navigate } = useRouter();
+
+  const [activeImageIdx, setActiveImageIdx] = useState(0);
+  const [selectedPackId, setSelectedPackId] = useState<string>(() => {
+    if (!config.packs || config.packs.length === 0) return '';
+    const popular = config.packs.find((p) => p.isPopular);
+    return popular ? popular.id : config.packs[0].id;
+  });
+
+  const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>(() => {
+    const initial: Record<string, string> = {};
+    if (config.variants) {
+      for (const group of config.variants) {
+        if (group.options[0]) {
+          initial[group.id] = group.options[0].id;
+        }
+      }
+    }
+    return initial;
+  });
+
+  const [activeDemoIdx, setActiveDemoIdx] = useState(0);
+  const [showStickyBar, setShowStickyBar] = useState(false);
+  const heroCtaRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setActiveImageIdx(0);
+    setActiveDemoIdx(0);
+  }, [config.slug]);
+
+  useEffect(() => {
+    const ctaEl = heroCtaRef.current;
+    const footerEl = document.getElementById('site-footer');
+    if (!ctaEl) return;
+
+    let ctaVisible = true;
+    let footerVisible = false;
+
+    const updateBar = () => {
+      setShowStickyBar(!ctaVisible && !footerVisible);
+    };
+
+    const ctaObserver = new IntersectionObserver(
+      (entries) => {
+        ctaVisible = entries[0]?.isIntersecting ?? true;
+        updateBar();
+      },
+      { threshold: 0.1 }
+    );
+    ctaObserver.observe(ctaEl);
+
+    let footerObserver: IntersectionObserver | null = null;
+    if (footerEl) {
+      footerObserver = new IntersectionObserver(
+        (entries) => {
+          footerVisible = entries[0]?.isIntersecting ?? false;
+          updateBar();
+        },
+        { threshold: 0.05 }
+      );
+      footerObserver.observe(footerEl);
+    }
+
+    return () => {
+      ctaObserver.disconnect();
+      footerObserver?.disconnect();
+    };
+  }, [config.slug]);
+
+  const activePack = useMemo(() => {
+    if (!config.packs || config.packs.length === 0) return null;
+    return config.packs.find((p) => p.id === selectedPackId) ?? config.packs[0];
+  }, [config.packs, selectedPackId]);
+
+  const activePrice = useMemo(() => {
+    const base = activePack ? activePack.price : config.basePrice ?? 29.99;
+    let delta = 0;
+    if (config.variants) {
+      for (const group of config.variants) {
+        const chosen = group.options.find((o) => o.id === selectedVariants[group.id]);
+        if (chosen?.priceDelta) {
+          delta += chosen.priceDelta;
+        }
+      }
+    }
+    return base + delta;
+  }, [activePack, config.basePrice, config.variants, selectedVariants]);
+
+  const activeCompareAt = activePack ? activePack.compareAt : config.baseCompareAt ?? 39.99;
+
+  const variantSubtitle = useMemo(() => {
+    const parts: string[] = [];
+    if (activePack) {
+      parts.push(activePack.title);
+    }
+    if (config.variants) {
+      for (const group of config.variants) {
+        const chosen = group.options.find((o) => o.id === selectedVariants[group.id]);
+        if (chosen) {
+          parts.push(`${group.label}: ${chosen.label}`);
+        }
+      }
+    }
+    return parts.join(' · ') || config.shortName;
+  }, [activePack, config.shortName, config.variants, selectedVariants]);
+
+  const variantKey = useMemo(() => {
+    const parts: string[] = [];
+    if (activePack) parts.push(activePack.id);
+    if (config.variants) {
+      for (const group of config.variants) {
+        if (selectedVariants[group.id]) parts.push(selectedVariants[group.id]);
+      }
+    }
+    return parts.join('-') || 'default';
+  }, [activePack, config.variants, selectedVariants]);
+
+  const timeline = getPortugalShippingTimeline();
+
+  const handleAddToCart = () => {
+    addItem(
+      {
+        id: config.slug,
+        name: config.shortName,
+        subtitle: variantSubtitle,
+        variantKey,
+        price: activePrice,
+        compareAt: activeCompareAt,
+        image: config.hero.gallery[0]?.src,
+      },
+      1,
+      true
+    );
+  };
+
+  const activeImage = config.hero.gallery[activeImageIdx] ?? config.hero.gallery[0];
+  const activeStep = config.demoSection.steps[activeDemoIdx] ?? config.demoSection.steps[0];
+
+  const themeVars = {
+    '--lp-accent': config.theme.accent,
+    '--lp-accent-hover': config.theme.accentHover,
+    '--lp-accent-soft': config.theme.accentSoft,
+    '--lp-pastel-bg': config.theme.pastelBg,
+    '--lp-border-accent': config.theme.borderAccent,
+  } as React.CSSProperties;
+
+  return (
+    <div style={themeVars} className="bg-white text-[#0F172A]">
+      {/* Breadcrumb + Hero Section */}
+      <section className="mx-auto max-w-7xl px-4 pt-5 pb-12 sm:px-6 lg:px-8 lg:pt-8 lg:pb-16">
+        <nav aria-label="Caminho de navegação" className="mb-5 flex items-center gap-2 text-xs text-[#64748B]">
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="cursor-pointer hover:text-[#0F172A]"
+          >
+            Início
+          </button>
+          <span aria-hidden="true">/</span>
+          <button
+            type="button"
+            onClick={() => navigate(`/categoria/${config.categorySlug}`)}
+            className="cursor-pointer hover:text-[#0F172A]"
+          >
+            {config.category}
+          </button>
+          <span aria-hidden="true">/</span>
+          <span className="font-semibold text-[#0F172A]">{config.shortName}</span>
+        </nav>
+
+        <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-12">
+          {/* Left: 1:1 Gallery */}
+          <div className="lg:col-span-6 lg:sticky lg:top-28">
+            <div className="overflow-hidden rounded-3xl border border-[#E2E8F0] bg-[#F9FBFA] shadow-sm">
+              <div className="aspect-square w-full overflow-hidden">
+                <img
+                  key={activeImage.src}
+                  src={assetUrl(activeImage.src)}
+                  alt={activeImage.alt}
+                  className="animate-media-in h-full w-full object-cover"
+                />
+              </div>
+            </div>
+
+            {config.hero.gallery.length > 1 && (
+              <div className="mt-3 grid grid-cols-6 gap-2">
+                {config.hero.gallery.map((item, idx) => {
+                  const selected = idx === activeImageIdx;
+                  return (
+                    <button
+                      key={item.src}
+                      type="button"
+                      onClick={() => setActiveImageIdx(idx)}
+                      aria-label={`Ver imagem ${idx + 1}: ${item.label || item.alt}`}
+                      aria-pressed={selected}
+                      className={`aspect-square cursor-pointer overflow-hidden rounded-xl border-2 bg-white transition-all ${
+                        selected
+                          ? 'border-[var(--lp-accent)] ring-2 ring-[var(--lp-accent)]/20'
+                          : 'border-[#E2E8F0] opacity-75 hover:opacity-100'
+                      }`}
+                    >
+                      <img
+                        src={assetUrl(item.src)}
+                        alt={item.alt}
+                        loading="lazy"
+                        className="h-full w-full object-cover"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Right: Offer, Variants/Packs & Primary CTA */}
+          <div className="lg:col-span-6 space-y-6">
+            <div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span
+                  style={{
+                    backgroundColor: 'var(--lp-accent-soft)',
+                    color: 'var(--lp-accent)',
+                  }}
+                  className="inline-flex items-center rounded-full px-3 py-1 text-xs font-bold tracking-wide"
+                >
+                  {config.hero.eyebrow}
+                </span>
+                <div className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F172A] tabular-nums">
+                  <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
+                  <span>{config.hero.rating.toFixed(1)}</span>
+                  <span className="text-[#64748B]">({config.hero.reviewsCount} avaliações)</span>
+                </div>
+              </div>
+
+              <h1 className="font-display mt-3 text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-4xl">
+                {config.hero.title}
+              </h1>
+
+              <p className="mt-3 text-sm leading-relaxed text-[#475569] sm:text-base">
+                {config.hero.subtitle}
+              </p>
+            </div>
+
+            {/* Key highlights */}
+            <ul className="space-y-2 rounded-2xl border border-[#E2E8F0] bg-[#F9FBFA] p-4">
+              {config.hero.highlights.map((bullet) => (
+                <li key={bullet} className="flex items-start gap-2.5 text-xs font-medium text-[#0F172A] sm:text-sm">
+                  <CheckCircle2
+                    style={{ color: 'var(--lp-accent)' }}
+                    className="mt-0.5 h-4 w-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{bullet}</span>
+                </li>
+              ))}
+            </ul>
+
+            {/* Optional Variants (Color, Tamanho, Modelo) */}
+            {config.variants && config.variants.length > 0 && (
+              <div className="space-y-3">
+                {config.variants.map((group) => (
+                  <div key={group.id}>
+                    <span className="mb-1.5 block text-xs font-bold tracking-wide text-[#0F172A] uppercase">
+                      {group.label}
+                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      {group.options.map((opt) => {
+                        const active = selectedVariants[group.id] === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => {
+                              setSelectedVariants((prev) => ({
+                                ...prev,
+                                [group.id]: opt.id,
+                              }));
+                              if (typeof opt.imageIndex === 'number') {
+                                setActiveImageIdx(opt.imageIndex);
+                              }
+                            }}
+                            className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all ${
+                              active
+                                ? 'border-[var(--lp-accent)] bg-[var(--lp-accent-soft)] text-[var(--lp-accent)]'
+                                : 'border-[#E2E8F0] bg-white text-[#475569] hover:border-[#CBD5E1]'
+                            }`}
+                          >
+                            {opt.colorHex && (
+                              <span
+                                className="h-3.5 w-3.5 rounded-full border border-black/15"
+                                style={{ backgroundColor: opt.colorHex }}
+                              />
+                            )}
+                            <span>{opt.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Optional Packs */}
+            {config.packs && config.packs.length > 0 && (
+              <div className="space-y-2.5">
+                <span className="block text-xs font-bold tracking-wide text-[#0F172A] uppercase">
+                  Escolha a sua opção
+                </span>
+                <div className="space-y-2.5">
+                  {config.packs.map((pack) => {
+                    const selected = pack.id === activePack?.id;
+                    return (
+                      <button
+                        key={pack.id}
+                        type="button"
+                        onClick={() => setSelectedPackId(pack.id)}
+                        aria-pressed={selected}
+                        style={
+                          selected
+                            ? {
+                                borderColor: 'var(--lp-accent)',
+                                backgroundColor: 'var(--lp-accent-soft)',
+                              }
+                            : undefined
+                        }
+                        className={`relative flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 p-4 text-left transition-all ${
+                          selected
+                            ? 'shadow-sm'
+                            : 'border-[#E2E8F0] bg-white hover:border-[#CBD5E1]'
+                        }`}
+                      >
+                        <div className="flex items-start gap-3">
+                          <span
+                            style={
+                              selected
+                                ? {
+                                    borderColor: 'var(--lp-accent)',
+                                    backgroundColor: 'var(--lp-accent)',
+                                  }
+                                : undefined
+                            }
+                            className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
+                              selected ? 'text-white' : 'border-[#CBD5E1] bg-white'
+                            }`}
+                          >
+                            {selected && <Check className="h-3 w-3" aria-hidden="true" />}
+                          </span>
+                          <div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-display text-sm font-bold text-[#0F172A] sm:text-base">
+                                {pack.title}
+                              </span>
+                              {pack.badge && (
+                                <span
+                                  style={{ backgroundColor: 'var(--lp-accent)' }}
+                                  className="rounded-full px-2 py-0.5 text-[10px] font-bold text-white"
+                                >
+                                  {pack.badge}
+                                </span>
+                              )}
+                            </div>
+                            <p className="mt-0.5 text-xs text-[#475569]">{pack.subtitle}</p>
+                            <p className="mt-1 inline-flex items-center gap-1.5 text-[11px] font-bold text-[#15803D]">
+                              <span>{pack.discountLabel}</span>
+                              <span aria-hidden="true">·</span>
+                              <span>{pack.savingsLabel}</span>
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="shrink-0 text-right tabular-nums">
+                          <div className="text-lg font-extrabold text-[#0F172A] sm:text-xl">
+                            {formatEUR(pack.price)}
+                          </div>
+                          <div className="text-xs text-[#64748B] line-through">
+                            {formatEUR(pack.compareAt)}
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Primary CTA */}
+            <div ref={heroCtaRef} className="space-y-3 pt-1">
+              <button
+                type="button"
+                onClick={handleAddToCart}
+                style={{ backgroundColor: 'var(--lp-accent)' }}
+                className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl px-6 py-4 text-base font-bold text-white shadow-lg shadow-slate-900/10 transition-transform hover:opacity-95 active:scale-[0.99]"
+              >
+                <ShoppingBag className="h-5 w-5" aria-hidden="true" />
+                <span>
+                  Encomendar agora — {formatEUR(activePrice)}
+                </span>
+              </button>
+
+              <p className="text-center text-xs font-medium text-[#475569]">
+                {config.hero.guaranteeNote}
+              </p>
+            </div>
+
+            {/* Portugal Delivery Timeline */}
+            <div className="grid grid-cols-3 gap-2 rounded-2xl border border-[#E2E8F0] bg-[#F9FBFA] p-3.5 text-center text-xs">
+              <div>
+                <PackageCheck
+                  style={{ color: 'var(--lp-accent)' }}
+                  className="mx-auto h-4 w-4"
+                  aria-hidden="true"
+                />
+                <div className="mt-1 font-bold text-[#0F172A]">Encomenda</div>
+                <div className="text-[11px] text-[#475569]">{timeline.orderedLabel}</div>
+              </div>
+              <div>
+                <Truck
+                  style={{ color: 'var(--lp-accent)' }}
+                  className="mx-auto h-4 w-4"
+                  aria-hidden="true"
+                />
+                <div className="mt-1 font-bold text-[#0F172A]">Expedição</div>
+                <div className="text-[11px] text-[#475569]">{timeline.shippedLabel}</div>
+              </div>
+              <div>
+                <ShieldCheck className="mx-auto h-4 w-4 text-[#15803D]" aria-hidden="true" />
+                <div className="mt-1 font-bold text-[#0F172A]">Entrega PT</div>
+                <div className="text-[11px] font-semibold text-[#15803D]">
+                  {timeline.deliveryRangeLabel}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Alternating Z-Pattern Story Blocks on #FFFFFF / var(--lp-pastel-bg) */}
+      <div id="lp-beneficios">
+        {config.storyBlocks.map((block, index) => {
+          const isEven = index % 2 === 1;
+          return (
+            <section
+              key={block.id}
+              style={{
+                backgroundColor: isEven ? '#FFFFFF' : 'var(--lp-pastel-bg)',
+              }}
+              className="py-14 sm:py-20"
+            >
+              <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <Reveal>
+                  <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-14">
+                    <div
+                      className={`lg:col-span-6 ${
+                        isEven ? 'lg:order-2' : 'lg:order-1'
+                      }`}
+                    >
+                      <div className="overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white shadow-sm">
+                        <div className="aspect-square w-full overflow-hidden">
+                          <img
+                            src={assetUrl(block.image)}
+                            alt={block.imageAlt}
+                            loading="lazy"
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div
+                      className={`lg:col-span-6 space-y-4 ${
+                        isEven ? 'lg:order-1' : 'lg:order-2'
+                      }`}
+                    >
+                      <span
+                        style={{ color: 'var(--lp-accent)' }}
+                        className="inline-block text-xs font-bold tracking-wider uppercase"
+                      >
+                        {block.eyebrow}
+                      </span>
+                      <h2 className="font-display text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
+                        {block.title}
+                      </h2>
+                      <p className="text-sm leading-relaxed text-[#475569] sm:text-base">
+                        {renderBoldText(block.htmlBody)}
+                      </p>
+                      <ul className="space-y-2 pt-2">
+                        {block.highlights.map((item) => (
+                          <li
+                            key={item}
+                            className="flex items-center gap-2.5 text-sm font-medium text-[#0F172A]"
+                          >
+                            <CheckCircle2
+                              style={{ color: 'var(--lp-accent)' }}
+                              className="h-4 w-4 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </Reveal>
+              </div>
+            </section>
+          );
+        })}
+      </div>
+
+      {/* Interactive Step-by-Step Demo */}
+      <section
+        id="lp-como-funciona"
+        className="border-y border-[#E2E8F0] bg-[#0F172A] py-16 text-white sm:py-20"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <Reveal>
+            <div className="max-w-2xl">
+              <span className="text-xs font-bold tracking-wider text-[#5EEAD4] uppercase">
+                {config.demoSection.eyebrow}
+              </span>
+              <h2 className="font-display mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+                {config.demoSection.title}
+              </h2>
+              <p className="mt-2 text-sm text-slate-300 sm:text-base">
+                {config.demoSection.subtitle}
+              </p>
+            </div>
+
+            <div className="mt-10 grid items-center gap-8 lg:grid-cols-12">
+              <div className="space-y-3 lg:col-span-6">
+                {config.demoSection.steps.map((step, idx) => {
+                  const active = idx === activeDemoIdx;
+                  return (
+                    <button
+                      key={step.stepNumber}
+                      type="button"
+                      onClick={() => setActiveDemoIdx(idx)}
+                      className={`w-full cursor-pointer rounded-2xl border p-5 text-left transition-all ${
+                        active
+                          ? 'border-[#5EEAD4] bg-slate-800/90 shadow-lg'
+                          : 'border-slate-800 bg-slate-900/60 hover:border-slate-700'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-3">
+                          <span
+                            className={`inline-flex h-8 w-8 items-center justify-center rounded-xl text-xs font-bold tabular-nums ${
+                              active
+                                ? 'bg-[#0F766E] text-white'
+                                : 'bg-slate-800 text-slate-300'
+                            }`}
+                          >
+                            {step.stepNumber}
+                          </span>
+                          <h3 className="font-display text-base font-bold text-white">
+                            {step.title}
+                          </h3>
+                        </div>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-[#5EEAD4]">
+                          <Clock className="h-3 w-3" aria-hidden="true" />
+                          {step.durationLabel}
+                        </span>
+                      </div>
+                      <p className="mt-2.5 pl-11 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                        {step.description}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="lg:col-span-6">
+                <div className="overflow-hidden rounded-3xl border border-slate-700 bg-slate-900">
+                  <div className="aspect-square w-full overflow-hidden">
+                    <img
+                      key={activeStep.image}
+                      src={assetUrl(activeStep.image)}
+                      alt={activeStep.imageAlt}
+                      className="animate-media-in h-full w-full object-cover"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Specs Section */}
+      <section className="bg-white py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <Reveal>
+            <div className="grid gap-10 lg:grid-cols-12">
+              <div className="lg:col-span-5">
+                <span
+                  style={{ color: 'var(--lp-accent)' }}
+                  className="text-xs font-bold tracking-wider uppercase"
+                >
+                  {config.specsSection.eyebrow}
+                </span>
+                <h2 className="font-display mt-2 text-2xl font-extrabold text-[#0F172A] sm:text-3xl">
+                  {config.specsSection.title}
+                </h2>
+                <p className="mt-2 text-sm text-[#475569]">
+                  {config.specsSection.subtitle}
+                </p>
+
+                <div
+                  style={{ backgroundColor: 'var(--lp-pastel-bg)' }}
+                  className="mt-6 rounded-2xl border border-[#E2E8F0] p-5"
+                >
+                  <h3 className="font-display text-sm font-bold text-[#0F172A]">
+                    O que inclui a embalagem
+                  </h3>
+                  <ul className="mt-3 space-y-2 text-xs text-[#475569] sm:text-sm">
+                    {config.specsSection.includedInBox.map((line) => (
+                      <li key={line} className="flex items-start gap-2">
+                        <CheckCircle2
+                          style={{ color: 'var(--lp-accent)' }}
+                          className="mt-0.5 h-4 w-4 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>{line}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              <div className="lg:col-span-7">
+                <dl className="divide-y divide-[#E2E8F0] rounded-3xl border border-[#E2E8F0] bg-[#F9FBFA]">
+                  {config.specsSection.items.map((spec) => (
+                    <div
+                      key={spec.label}
+                      className="grid gap-1 px-5 py-4 sm:grid-cols-3 sm:gap-4"
+                    >
+                      <dt className="text-xs font-bold text-[#0F172A] sm:text-sm">
+                        {spec.label}
+                      </dt>
+                      <dd className="text-xs text-[#475569] sm:col-span-2 sm:text-sm">
+                        {spec.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Reviews Section */}
+      <section
+        id="lp-avaliacoes"
+        style={{ backgroundColor: 'var(--lp-pastel-bg)' }}
+        className="border-t border-[#E2E8F0] py-16 sm:py-20"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <Reveal>
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <span
+                  style={{ color: 'var(--lp-accent)' }}
+                  className="text-xs font-bold tracking-wider uppercase"
+                >
+                  {config.reviewsSection.eyebrow}
+                </span>
+                <h2 className="font-display mt-2 text-2xl font-extrabold text-[#0F172A] sm:text-3xl">
+                  {config.reviewsSection.title}
+                </h2>
+              </div>
+
+              <div className="inline-flex items-center gap-2 rounded-2xl border border-[#E2E8F0] bg-white px-4 py-2.5 text-sm font-bold text-[#0F172A] tabular-nums">
+                <Star className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden="true" />
+                <span>{config.reviewsSection.averageRating.toFixed(1)} / 5</span>
+                <span className="text-xs font-normal text-[#64748B]">
+                  ({config.reviewsSection.totalReviews} avaliações)
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+              {config.reviewsSection.reviews.map((rev) => (
+                <article
+                  key={rev.id}
+                  className="flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-0.5 text-amber-400">
+                        {Array.from({ length: rev.rating }).map((_, i) => (
+                          <Star
+                            key={i}
+                            className="h-3.5 w-3.5 fill-amber-400"
+                            aria-hidden="true"
+                          />
+                        ))}
+                      </div>
+                      <span className="text-[11px] text-[#64748B]">{rev.dateLabel}</span>
+                    </div>
+
+                    <h3 className="font-display mt-3 text-sm font-bold text-[#0F172A]">
+                      {rev.title}
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#475569]">
+                      «{rev.body}»
+                    </p>
+                  </div>
+
+                  <div className="mt-4 border-t border-[#E2E8F0] pt-3 text-xs">
+                    <div className="flex items-center gap-1.5 font-bold text-[#0F172A]">
+                      <MapPin
+                        style={{ color: 'var(--lp-accent)' }}
+                        className="h-3.5 w-3.5"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        {rev.author} · {rev.location}
+                      </span>
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-[#15803D]">
+                      Compra verificada · {rev.verifiedPack}
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* FAQs Section */}
+      <section id="lp-faqs" className="bg-white py-16 sm:py-20">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <Reveal>
+            <div className="text-center">
+              <span
+                style={{ color: 'var(--lp-accent)' }}
+                className="text-xs font-bold tracking-wider uppercase"
+              >
+                Perguntas Frequentes
+              </span>
+              <h2 className="font-display mt-2 text-2xl font-extrabold text-[#0F172A] sm:text-3xl">
+                Dúvidas sobre o {config.shortName}
+              </h2>
+            </div>
+
+            <div className="mt-8 space-y-3">
+              {config.faqs.map((faq) => (
+                <details
+                  key={faq.id}
+                  className="faq-item group rounded-2xl border border-[#E2E8F0] bg-[#F9FBFA] open:bg-white open:shadow-sm"
+                >
+                  <summary className="flex cursor-pointer items-center justify-between gap-4 px-5 py-4 text-sm font-bold text-[#0F172A] select-none sm:text-base">
+                    <span>{faq.question}</span>
+                    <ChevronDown
+                      className="h-4 w-4 shrink-0 text-[#475569] transition-transform duration-200 group-open:rotate-180"
+                      aria-hidden="true"
+                    />
+                  </summary>
+                  <div className="border-t border-[#E2E8F0]/70 px-5 pt-3 pb-4 text-xs leading-relaxed text-[#475569] sm:text-sm">
+                    {faq.answer}
+                  </div>
+                </details>
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Mobile sticky CTA bar (auto-hides when hero CTA or footer is visible) */}
+      {showStickyBar && (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E2E8F0] bg-white/95 px-4 py-3 shadow-2xl backdrop-blur-lg md:hidden">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="truncate text-xs font-bold text-[#0F172A]">
+                {activePack ? activePack.title : config.shortName}
+              </p>
+              <p className="text-xs font-extrabold text-[#0F172A] tabular-nums">
+                {formatEUR(activePrice)}{' '}
+                <span className="font-normal text-[#64748B] line-through">
+                  {formatEUR(activeCompareAt)}
+                </span>
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              style={{ backgroundColor: 'var(--lp-accent)' }}
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold text-white"
+            >
+              <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Encomendar</span>
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
