@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ArrowRightLeft,
   CheckCircle2,
+  ChevronDown,
   Home,
   Layers,
   Sparkles,
@@ -17,6 +18,21 @@ export const ProposalToolbar: React.FC = () => {
   const { currentPath, isLanding, navigate } = useRouter();
   const [modalOpen, setModalOpen] = useState(false);
   const dialogRef = useNativeDialog(modalOpen, () => setModalOpen(false));
+
+  const sortedLandings = useMemo(
+    () =>
+      [...LANDING_ITEMS].sort((a, b) =>
+        a.shortName.localeCompare(b.shortName, 'pt-PT')
+      ),
+    []
+  );
+
+  const activeLandingRoute = useMemo(() => {
+    const matched = sortedLandings.find(
+      (lp) => currentPath === lp.route || currentPath === `/produto/${lp.slug}`
+    );
+    return matched ? matched.route : '';
+  }, [currentPath, sortedLandings]);
 
   return (
     <>
@@ -45,25 +61,45 @@ export const ProposalToolbar: React.FC = () => {
             <span>Início</span>
           </button>
 
-          {LANDING_ITEMS.map((lp) => {
-            const active =
-              currentPath === lp.route || currentPath === `/produto/${lp.slug}`;
-            return (
-              <button
-                key={lp.slug}
-                type="button"
-                onClick={() => navigate(lp.route)}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold transition-colors ${
-                  active
-                    ? 'bg-[#D5BDAF] text-[#181615]'
-                    : 'text-[#E6DED8] hover:bg-[#2A2624]'
-                }`}
-              >
-                <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>ByeMold</span>
-              </button>
-            );
-          })}
+          <div className="relative inline-flex items-center">
+            <Layers
+              className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[#D5BDAF]"
+              aria-hidden="true"
+            />
+            <select
+              aria-label="Selecionar landing de produto"
+              value={activeLandingRoute}
+              onChange={(e) => {
+                if (e.target.value) {
+                  navigate(e.target.value);
+                }
+              }}
+              className={`max-w-[180px] cursor-pointer appearance-none rounded-xl border py-1.5 pr-7 pl-8 text-xs font-semibold transition-colors focus:outline-none sm:max-w-[230px] ${
+                activeLandingRoute
+                  ? 'border-[#C4A898] bg-[#D5BDAF] text-[#181615]'
+                  : 'border-[#3B3531] bg-[#24201E] text-[#E6DED8] hover:border-[#D5BDAF]'
+              }`}
+            >
+              <option value="" className="bg-[#181615] text-[#E6DED8]">
+                Landings ({sortedLandings.length})
+              </option>
+              {sortedLandings.map((lp) => (
+                <option
+                  key={lp.slug}
+                  value={lp.route}
+                  className="bg-[#181615] text-[#E6DED8]"
+                >
+                  {lp.shortName} · {lp.category}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className={`pointer-events-none absolute right-2 h-3.5 w-3.5 ${
+                activeLandingRoute ? 'text-[#181615]' : 'text-[#B8AFA9]'
+              }`}
+              aria-hidden="true"
+            />
+          </div>
 
           <button
             type="button"

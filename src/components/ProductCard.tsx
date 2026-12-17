@@ -23,7 +23,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
       {
         id: product.id,
         name: product.shortTitle,
-        subtitle: '1 × Unidade (100 ml)',
+        subtitle:
+          product.slug === 'byemold'
+            ? '1 × Unidade (100 ml)'
+            : `${product.category} · Envio grátis`,
         variantKey: 'pack-1',
         price: product.price,
         compareAt: product.compareAt,
