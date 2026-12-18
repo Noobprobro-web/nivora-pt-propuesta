@@ -28,17 +28,17 @@ const PAYMENT_OPTIONS: Array<{
   {
     id: 'Pagamento na entrega',
     label: 'Pagamento na entrega',
-    helper: 'Pague ao estafeta quando receber em casa',
+    helper: 'Ao estafeta',
   },
   {
     id: 'MB WAY',
     label: 'MB WAY',
-    helper: 'Confirmação instantânea no telemóvel',
+    helper: 'No telemóvel',
   },
   {
     id: 'Multibanco / Cartão',
     label: 'Multibanco / Cartão',
-    helper: 'Referência MB ou cartão bancário',
+    helper: 'Ref. MB',
   },
 ];
 
@@ -72,11 +72,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedToCheckout }) =
     <dialog
       ref={dialogRef}
       closedby="any"
+      data-lenis-prevent
       aria-labelledby="cart-drawer-title"
-      className="fixed inset-y-0 right-0 m-0 ml-auto h-[100dvh] max-h-[100dvh] w-full max-w-md border-l border-[#E6DED8] bg-white p-0 text-[#181615] shadow-2xl open:flex open:flex-col"
+      className="fixed inset-y-0 right-0 m-0 ml-auto h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] overflow-hidden border-0 bg-transparent p-0 text-[#181615] shadow-2xl sm:max-w-[440px]"
     >
-      {/* Header */}
-      <div className="flex items-center justify-between border-b border-[#E6DED8] px-5 py-4">
+      <div className="flex h-full max-h-[100dvh] w-full flex-col border-l border-[#E6DED8] bg-[#FAF8F6]">
+        {/* Header */}
+        <div className="flex shrink-0 items-center justify-between border-b border-[#E6DED8] bg-white px-4 py-3 sm:px-5 sm:py-3.5">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#DECBC0] bg-[#F3EBE6] text-[#181615]">
             <ShoppingBag className="h-4 w-4" aria-hidden="true" />
@@ -100,8 +102,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedToCheckout }) =
         </button>
       </div>
 
-      {/* Scrollable body */}
-      <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
+        {/* Scrollable body */}
+        <div
+          data-lenis-prevent
+          className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain touch-pan-y bg-white p-3.5 sm:space-y-5 sm:p-5"
+        >
         {items.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-[#DECBC0] bg-[#FAF8F6] p-6 text-center">
             <ShoppingBag className="mx-auto h-8 w-8 text-[#78716C]" aria-hidden="true" />
@@ -194,16 +199,16 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedToCheckout }) =
 
         {/* Recommended Products */}
         {recommendedProducts.length > 0 && (
-          <section aria-label="Produtos recomendados" className="rounded-2xl border border-[#DECBC0] bg-[#F2ECE7]/75 p-3.5">
-            <div className="mb-2.5 flex items-center gap-1.5 text-xs font-bold text-[#181615]">
+          <section aria-label="Produtos recomendados" className="rounded-2xl border border-[#DECBC0] bg-[#F2ECE7]/75 p-3">
+            <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-[#181615]">
               <Sparkles className="h-3.5 w-3.5 text-[#6E5040]" aria-hidden="true" />
               <span>Produtos recomendados</span>
             </div>
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               {recommendedProducts.map((product) => (
                 <div
                   key={product.id}
-                  className="flex items-center gap-3 rounded-xl border border-[#E6DED8] bg-white p-2.5"
+                  className="flex items-center gap-2.5 rounded-xl border border-[#E6DED8] bg-white p-2"
                 >
                   <button
                     type="button"
@@ -273,35 +278,31 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedToCheckout }) =
 
         {/* Payment method selector */}
         <section aria-label="Método de pagamento">
-          <p className="mb-2 flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#181615] uppercase">
+          <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold tracking-wide text-[#181615] uppercase">
             <CreditCard className="h-3.5 w-3.5 text-[#6E5040]" aria-hidden="true" />
             <span>Escolha como prefere pagar</span>
           </p>
-          <div className="space-y-2">
+          <div className="grid grid-cols-3 gap-1.5">
             {PAYMENT_OPTIONS.map((option) => {
               const selected = paymentMethod === option.id;
               return (
                 <button
                   key={option.id}
                   type="button"
+                  aria-pressed={selected}
                   onClick={() => setPaymentMethod(option.id)}
-                  className={`flex w-full cursor-pointer items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition-colors ${
+                  className={`flex min-h-[54px] cursor-pointer flex-col items-center justify-center rounded-xl border px-1.5 py-2 text-center transition-colors ${
                     selected
-                      ? 'border-[#D5BDAF] bg-[#F3EBE6]/80'
-                      : 'border-[#E6DED8] bg-white hover:border-[#DECBC0]'
+                      ? 'border-[#C4A898] bg-[#F3EBE6] text-[#181615] shadow-xs ring-1 ring-[#D5BDAF]'
+                      : 'border-[#E6DED8] bg-white text-[#57534E] hover:border-[#DECBC0] hover:text-[#181615]'
                   }`}
                 >
-                  <div>
-                    <div className="text-xs font-bold text-[#181615]">{option.label}</div>
-                    <div className="text-[11px] text-[#57534E]">{option.helper}</div>
-                  </div>
-                  <span
-                    className={`h-4 w-4 rounded-full border-2 ${
-                      selected
-                        ? 'border-[#181615] bg-[#D5BDAF] ring-2 ring-[#F3EBE6]'
-                        : 'border-[#D6CBC2] bg-white'
-                    }`}
-                  />
+                  <span className="text-[11px] leading-tight font-bold text-[#181615]">
+                    {option.label}
+                  </span>
+                  <span className="mt-0.5 text-[10px] leading-tight text-[#57534E]">
+                    {option.helper}
+                  </span>
                 </button>
               );
             })}
@@ -310,7 +311,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedToCheckout }) =
       </div>
 
       {/* Footer summary */}
-      <div className="border-t border-[#E6DED8] bg-[#FAF8F6] px-5 py-4 space-y-3">
+      <div className="shrink-0 space-y-2.5 border-t border-[#E6DED8] bg-[#FAF8F6] p-3.5 sm:p-5">
         <div className="space-y-1 text-xs">
           <div className="flex items-center justify-between text-[#57534E]">
             <span className="inline-flex items-center gap-1.5">
@@ -332,15 +333,16 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ onProceedToCheckout }) =
             closeDrawer();
             onProceedToCheckout();
           }}
-          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#C4A898] bg-[#D5BDAF] px-4 py-3 text-sm font-bold text-[#181615] shadow-sm transition-colors hover:bg-[#C4A898] disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#C4A898] bg-[#D5BDAF] px-4 py-2.5 text-sm font-bold text-[#181615] shadow-sm transition-colors hover:bg-[#C4A898] disabled:cursor-not-allowed disabled:opacity-50 sm:py-3"
         >
           <span>Finalizar encomenda ({paymentMethod})</span>
         </button>
 
-        <p className="flex items-center justify-center gap-1.5 text-[11px] text-[#78716C]">
-          <ShieldCheck className="h-3.5 w-3.5 text-[#15803D]" aria-hidden="true" />
+        <p className="flex items-center justify-center gap-1.5 text-center text-[11px] text-[#78716C]">
+          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#15803D]" aria-hidden="true" />
           <span>30 dias para experimentar · Sem pagamento antecipado obrigatório</span>
         </p>
+      </div>
       </div>
     </dialog>
   );
