@@ -174,54 +174,6 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* Grid of 10 Real Categories (01..10) */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-18">
-        <Reveal>
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <span className="text-[11px] font-semibold tracking-[0.14em] text-[#6E5040] uppercase">
-                Catálogo por secção
-              </span>
-              <h2 className="font-display mt-1.5 text-2xl font-extrabold tracking-tight text-[#181615] sm:text-3xl">
-                10 categorias para toda a casa e família
-              </h2>
-            </div>
-            <p className="max-w-md text-xs leading-relaxed text-[#57534E] sm:text-sm">
-              Escolha o departamento que procura para aceder diretamente aos produtos e novidades disponíveis.
-            </p>
-          </div>
-
-          <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
-            {DEPARTMENTS.map((dept) => (
-              <button
-                key={dept.id}
-                type="button"
-                onClick={() => navigate(`/categoria/${dept.slug}`)}
-                className="group flex cursor-pointer flex-col justify-between rounded-xl bg-[#F3EBE6]/85 p-4 text-left transition-colors duration-200 hover:bg-[#FFFFFF] hover:ring-1 hover:ring-[#E6DED8] sm:p-5"
-              >
-                <div className="flex items-center justify-between text-xs font-semibold text-[#6E5040]">
-                  <span className="font-display tracking-wider tabular-nums">
-                    {dept.number}
-                  </span>
-                  <ArrowRight
-                    className="h-4 w-4 text-[#78716C] transition-transform group-hover:translate-x-0.5 group-hover:text-[#181615]"
-                    aria-hidden="true"
-                  />
-                </div>
-                <div className="mt-5">
-                  <h3 className="font-display text-sm font-bold text-[#181615] sm:text-base">
-                    {dept.name}
-                  </h3>
-                  <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-[#57534E]">
-                    {dept.description}
-                  </p>
-                </div>
-              </button>
-            ))}
-          </div>
-        </Reveal>
-      </section>
-
       {/* Produtos em Destaque (#catalogo) */}
       <section
         id="catalogo"
@@ -352,6 +304,54 @@ export const HomePage: React.FC = () => {
             )}
           </Reveal>
         </div>
+      </section>
+
+      {/* Grid of 10 Real Categories (01..10) */}
+      <section id="departamentos" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-18">
+        <Reveal>
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <span className="text-[11px] font-semibold tracking-[0.14em] text-[#6E5040] uppercase">
+                Catálogo por secção
+              </span>
+              <h2 className="font-display mt-1.5 text-2xl font-extrabold tracking-tight text-[#181615] sm:text-3xl">
+                10 categorias para toda a casa e família
+              </h2>
+            </div>
+            <p className="max-w-md text-xs leading-relaxed text-[#57534E] sm:text-sm">
+              Escolha o departamento que procura para aceder diretamente aos produtos e novidades disponíveis.
+            </p>
+          </div>
+
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
+            {DEPARTMENTS.map((dept) => (
+              <button
+                key={dept.id}
+                type="button"
+                onClick={() => navigate(`/categoria/${dept.slug}`)}
+                className="group flex cursor-pointer flex-col justify-between rounded-xl bg-[#F3EBE6]/85 p-4 text-left transition-colors duration-200 hover:bg-[#FFFFFF] hover:ring-1 hover:ring-[#E6DED8] sm:p-5"
+              >
+                <div className="flex items-center justify-between text-xs font-semibold text-[#6E5040]">
+                  <span className="font-display tracking-wider tabular-nums">
+                    {dept.number}
+                  </span>
+                  <ArrowRight
+                    className="h-4 w-4 text-[#78716C] transition-transform group-hover:translate-x-0.5 group-hover:text-[#181615]"
+                    aria-hidden="true"
+                  />
+                </div>
+                <div className="mt-5">
+                  <h3 className="font-display text-sm font-bold text-[#181615] sm:text-base">
+                    {dept.name}
+                  </h3>
+                  <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-[#57534E]">
+                    {dept.description}
+                  </p>
+                </div>
+              </button>
+            ))}
+          </div>
+        </Reveal>
       </section>
 
       {/* Trust Block: Pagamento na entrega, MB WAY ou Multibanco */}

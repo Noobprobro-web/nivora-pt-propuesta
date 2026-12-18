@@ -5,6 +5,7 @@ export const BYEMOLD_LANDING: ProductLandingConfig = {
   route: '/byemold',
   name: 'Gel ByeMold 100 ml — Removedor de Bolor e Fungos',
   shortName: 'Gel ByeMold 100 ml',
+  faqTitle: 'Perguntas frequentes sobre o Gel ByeMold 100 ml',
   tagline: 'Fórmula em gel concentrado para juntas, silicone, azulejos e cantos húmidos.',
   badge: 'Mais vendido · Casa e Limpeza',
   category: 'Casa e Limpeza',
@@ -65,7 +66,7 @@ export const BYEMOLD_LANDING: ProductLandingConfig = {
   packs: [
     {
       id: 'pack-1',
-      title: '1 × Gel ByeMold 100 ml',
+      title: '1 unidade · 100 ml',
       subtitle: 'Ideal para uma casa de banho ou manutenção pontual',
       units: 1,
       price: 29.99,
@@ -77,7 +78,7 @@ export const BYEMOLD_LANDING: ProductLandingConfig = {
     },
     {
       id: 'pack-2',
-      title: 'Pack 2 × Gel ByeMold 100 ml',
+      title: '2 unidades · 200 ml no total',
       subtitle: 'Recomendado para casa de banho, cozinha e borrachas da máquina',
       badge: 'Melhor valor · 2.ª unidade com desconto',
       units: 2,
@@ -169,7 +170,7 @@ export const BYEMOLD_LANDING: ProductLandingConfig = {
   },
   specsSection: {
     eyebrow: 'Ficha técnica',
-    title: 'Especificações claras e sem contradições',
+    title: 'Características',
     subtitle: 'Informação exata do produto entregue em sua casa.',
     items: [
       { label: 'Conteúdo líquido', value: '100 ml (3.38 fl.oz)' },

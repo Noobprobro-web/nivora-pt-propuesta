@@ -82,8 +82,7 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [selectedPackId, setSelectedPackId] = useState<string>(() => {
     if (!config.packs || config.packs.length === 0) return '';
-    const popular = config.packs.find((p) => p.isPopular);
-    return popular ? popular.id : config.packs[0].id;
+    return config.packs[0].id;
   });
 
   const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>(() =>
@@ -99,8 +98,7 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
     setActiveImageIdx(0);
     setActiveDemoIdx(0);
     const nextPacks = config.packs ?? [];
-    const popular = nextPacks.find((p) => p.isPopular);
-    setSelectedPackId(popular ? popular.id : nextPacks[0]?.id ?? '');
+    setSelectedPackId(nextPacks[0]?.id ?? '');
     setSelectedVariants(getInitialVariants(config.variants));
   }, [config]);
 
@@ -296,47 +294,32 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
           </div>
 
           {/* Right: Offer, Variants/Packs & Primary CTA */}
-          <div className="lg:col-span-6 space-y-6">
+          <div className="lg:col-span-6 space-y-5">
             <div>
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span
-                  style={{
-                    backgroundColor: 'var(--lp-accent-soft)',
-                    color: 'var(--lp-accent)',
-                  }}
-                  className="inline-flex items-center rounded-full px-3 py-1 text-xs font-bold tracking-wide"
-                >
-                  {config.hero.eyebrow}
-                </span>
-                <div className="inline-flex items-center gap-1 text-xs font-semibold text-[#181615] tabular-nums">
-                  <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
-                  <span>{config.hero.rating.toFixed(1)}</span>
-                  <span className="text-[#78716C]">({config.hero.reviewsCount} avaliações)</span>
-                </div>
-              </div>
+              <span
+                style={{
+                  backgroundColor: 'var(--lp-accent-soft)',
+                  color: 'var(--lp-accent)',
+                }}
+                className="inline-flex items-center rounded-full px-3 py-1 text-xs font-bold tracking-wide"
+              >
+                {config.hero.eyebrow}
+              </span>
 
               <h1 className="font-display mt-3 text-3xl font-extrabold tracking-tight text-[#181615] sm:text-4xl">
                 {config.hero.title}
               </h1>
 
+              <div className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#181615] tabular-nums">
+                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
+                <span>{config.hero.rating.toFixed(1)}</span>
+                <span className="text-[#78716C]">({config.hero.reviewsCount} avaliações)</span>
+              </div>
+
               <p className="mt-3 text-sm leading-relaxed text-[#57534E] sm:text-base">
                 {config.hero.subtitle}
               </p>
             </div>
-
-            {/* Key highlights */}
-            <ul className="space-y-2 rounded-2xl border border-[#E6DED8] bg-[#FAF8F6] p-4">
-              {config.hero.highlights.map((bullet) => (
-                <li key={bullet} className="flex items-start gap-2.5 text-xs font-medium text-[#181615] sm:text-sm">
-                  <CheckCircle2
-                    style={{ color: 'var(--lp-accent)' }}
-                    className="mt-0.5 h-4 w-4 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span>{bullet}</span>
-                </li>
-              ))}
-            </ul>
 
             {/* Direct Price Block (when product has no packs) */}
             {!hasPacks && (
@@ -401,7 +384,7 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
                                 style={{
                                   backgroundColor: option.swatchHex ?? '#181615',
                                   boxShadow: selected
-                                    ? '0 0 0 2px #FFFFFF, 0 0 0 4px var(--lp-accent)'
+                                    ? '0 0 0 2px #FFFFFF, 0 0 0 4px #181615'
                                     : 'inset 0 0 0 1px rgba(24, 22, 21, 0.16)',
                                 }}
                                 className="h-8 w-8 cursor-pointer rounded-full transition-transform duration-150 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#181615]"
@@ -431,19 +414,10 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
                                     [group.id]: option.id,
                                   }))
                                 }
-                                style={
+                                className={`tabular-nums inline-flex h-10 min-w-[44px] cursor-pointer items-center justify-center rounded-lg px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181615] ${
                                   selected
-                                    ? {
-                                        borderColor: 'var(--lp-accent)',
-                                        backgroundColor: 'var(--lp-accent)',
-                                        color: '#FFFFFF',
-                                      }
-                                    : undefined
-                                }
-                                className={`tabular-nums inline-flex h-10 min-w-[44px] cursor-pointer items-center justify-center rounded-lg border px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#181615] ${
-                                  selected
-                                    ? ''
-                                    : 'border-[#E6DED8] bg-white text-[#181615] hover:border-[#D6CBC2]'
+                                    ? 'border-2 border-[#181615] bg-[#D5BDAF] text-[#181615] shadow-xs'
+                                    : 'border border-[#E6DED8] bg-white text-[#181615] hover:border-[#D6CBC2]'
                                 }`}
                               >
                                 {option.label}
@@ -473,32 +447,18 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
                         type="button"
                         onClick={() => setSelectedPackId(pack.id)}
                         aria-pressed={selected}
-                        style={
-                          selected
-                            ? {
-                                borderColor: 'var(--lp-accent)',
-                                backgroundColor: 'var(--lp-accent-soft)',
-                              }
-                            : undefined
-                        }
                         className={`relative flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 p-4 text-left transition-all ${
                           selected
-                            ? 'shadow-sm'
-                            : 'border-[#E6DED8] bg-white hover:border-[#D6CBC2]'
+                            ? 'border-[#181615] bg-[#D5BDAF] text-[#181615] shadow-sm'
+                            : 'border-[#E6DED8] bg-white text-[#181615] hover:border-[#D6CBC2]'
                         }`}
                       >
                         <div className="flex items-start gap-3">
                           <span
-                            style={
-                              selected
-                                ? {
-                                    borderColor: 'var(--lp-accent)',
-                                    backgroundColor: 'var(--lp-accent)',
-                                  }
-                                : undefined
-                            }
                             className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
-                              selected ? 'text-white' : 'border-[#D6CBC2] bg-white'
+                              selected
+                                ? 'border-[#181615] bg-[#181615] text-[#FAF8F6]'
+                                : 'border-[#D6CBC2] bg-white'
                             }`}
                           >
                             {selected && <Check className="h-3 w-3" aria-hidden="true" />}
@@ -509,16 +469,23 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
                                 {pack.title}
                               </span>
                               {pack.badge && (
-                                <span
-                                  style={{ backgroundColor: 'var(--lp-accent)' }}
-                                  className="rounded-full px-2 py-0.5 text-[10px] font-bold text-white"
-                                >
+                                <span className="rounded-full bg-[#181615] px-2 py-0.5 text-[10px] font-bold text-[#FAF8F6]">
                                   {pack.badge}
                                 </span>
                               )}
                             </div>
-                            <p className="mt-0.5 text-xs text-[#57534E]">{pack.subtitle}</p>
-                            <p className="mt-1 inline-flex items-center gap-1.5 text-[11px] font-bold text-[#15803D]">
+                            <p
+                              className={`mt-0.5 text-xs ${
+                                selected ? 'text-[#2E2926]' : 'text-[#57534E]'
+                              }`}
+                            >
+                              {pack.subtitle}
+                            </p>
+                            <p
+                              className={`mt-1 inline-flex items-center gap-1.5 text-[11px] font-bold text-[#15803D] ${
+                                selected ? 'rounded-full bg-[#ECFDF5] px-2 py-0.5' : ''
+                              }`}
+                            >
                               <span>{pack.discountLabel}</span>
                               <span aria-hidden="true">·</span>
                               <span>{pack.savingsLabel}</span>
@@ -530,7 +497,11 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
                           <div className="text-lg font-extrabold text-[#181615] sm:text-xl">
                             {formatEUR(pack.price)}
                           </div>
-                          <div className="text-xs text-[#78716C] line-through">
+                          <div
+                            className={`text-xs line-through ${
+                              selected ? 'text-[#2E2926]' : 'text-[#78716C]'
+                            }`}
+                          >
                             {formatEUR(pack.compareAt)}
                           </div>
                         </div>
@@ -546,12 +517,11 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
               <button
                 type="button"
                 onClick={handleAddToCart}
-                style={{ backgroundColor: 'var(--lp-accent)' }}
-                className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl px-6 py-4 text-base font-bold text-white shadow-lg shadow-[#181615]/10 transition-transform hover:opacity-95 active:scale-[0.99]"
+                className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl bg-[#181615] px-6 py-4 text-base font-bold text-[#FAF8F6] shadow-lg shadow-[#181615]/10 transition-colors hover:bg-[#2E2A28] active:scale-[0.99]"
               >
                 <ShoppingBag className="h-5 w-5" aria-hidden="true" />
                 <span>
-                  Encomendar agora — {formatEUR(activePrice)}
+                  Adicionar ao carrinho — {formatEUR(activePrice)}
                 </span>
               </button>
 
@@ -568,6 +538,20 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
                 {config.hero.guaranteeNote}
               </p>
             </div>
+
+            {/* Key highlights */}
+            <ul className="space-y-2 rounded-2xl border border-[#E6DED8] bg-[#FAF8F6] p-4">
+              {config.hero.highlights.map((bullet) => (
+                <li key={bullet} className="flex items-start gap-2.5 text-xs font-medium text-[#181615] sm:text-sm">
+                  <CheckCircle2
+                    style={{ color: 'var(--lp-accent)' }}
+                    className="mt-0.5 h-4 w-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{bullet}</span>
+                </li>
+              ))}
+            </ul>
 
             {/* Portugal Delivery Timeline */}
             <div className="grid grid-cols-3 divide-x divide-[#E6DED8] border-y border-[#E6DED8] py-3 text-center text-xs">
@@ -910,10 +894,10 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
                 style={{ color: 'var(--lp-accent)' }}
                 className="text-xs font-bold tracking-wider uppercase"
               >
-                Perguntas Frequentes
+                Apoio ao cliente
               </span>
               <h2 className="font-display mt-2 text-2xl font-extrabold text-[#181615] sm:text-3xl">
-                Dúvidas sobre o {config.shortName}
+                {config.faqTitle ?? `Perguntas frequentes sobre ${config.shortName}`}
               </h2>
             </div>
 
@@ -960,11 +944,10 @@ export const ProductLandingTemplate: React.FC<ProductLandingTemplateProps> = ({
             <button
               type="button"
               onClick={handleAddToCart}
-              style={{ backgroundColor: 'var(--lp-accent)' }}
-              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold text-white"
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-[#181615] px-4 py-2.5 text-xs font-bold text-[#FAF8F6] transition-colors hover:bg-[#2E2A28]"
             >
               <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Encomendar</span>
+              <span>Adicionar ao carrinho</span>
             </button>
           </div>
         </div>

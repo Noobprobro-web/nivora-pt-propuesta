@@ -85,6 +85,7 @@ export interface ProductLandingConfig {
   route: string;
   name: string;
   shortName: string;
+  faqTitle?: string;
   tagline: string;
   badge: string;
   category: string;
